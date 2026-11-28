@@ -1,0 +1,5 @@
+.audio-mix { margin: 1.3rem 0 .6rem; padding: .8rem 0 0; border: 0; border-top: 1px solid #b5a98d45; color: inherit; }
+.audio-mix legend { padding: 0 .65rem 0 0; font-size: .8rem; letter-spacing: .055em; font-weight: 600; }
+.audio-mix label { display: grid; grid-template-columns: 5.5rem minmax(3rem,1fr) 3rem; align-items: center; gap: .7rem; min-height: 2rem; font-size: .87rem; }
+.audio-mix input { width: 100%; accent-color: #c9b787; cursor: pointer; margin: 0; }
+.audio-mix output { text-align: end; font-variant-numeric: tabular-nums; }

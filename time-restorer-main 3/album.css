@@ -1,0 +1,381 @@
+/* === 精緻版雙頁歷史相簿 === */
+/* 強制覆蓋原本 #snapshot 的寬度與裁切設定 */
+#snapshot.album-dialog {
+  width: min(1040px, 92vw) !important;
+  max-width: 92vw !important;
+  max-height: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 36px 28px 46px !important;
+  overflow: visible !important;
+}
+dialog.album-dialog::backdrop {
+  background: radial-gradient(circle at center, rgba(28, 22, 14, 0.55), rgba(10, 8, 5, 0.82));
+  backdrop-filter: blur(8px);
+}
+.album-wrapper {
+  position: relative;
+  width: 100%;
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+/* 左上角 Stage Complete 緞帶 */
+.album-badge {
+  position: absolute;
+  top: -22px;
+  left: 22px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #523d23 0%, #2b2013 100%);
+  color: #fce9bc;
+  border: 1.5px solid #f4c368;
+  border-radius: 10px;
+  padding: 9px 22px;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(244, 195, 104, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.35);
+}
+
+/* 右側三片皮革書籤頁籤 */
+.album-tabs {
+  position: absolute;
+  top: 72px;
+  right: -14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 1;
+}
+.album-tabs span {
+  width: 24px;
+  height: 76px;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, #8c6230, #d8a254 65%, #f5cf84);
+  border: 1px solid #f3ca7c;
+  border-left: 0;
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* 書本外殼與紙張厚度 */
+.album-book {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(155deg, #6e5234, #3d2c1b 55%, #5c4328);
+  padding: 14px 14px 18px;
+  border-radius: 18px;
+  border: 2px solid #e7bc70;
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.72),
+    0 0 42px rgba(255, 198, 102, 0.22),
+    inset 0 1px 2px rgba(255, 240, 204, 0.4);
+}
+.album-book::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 7px;
+  height: 9px;
+  border-radius: 0 0 10px 10px;
+  background: repeating-linear-gradient(180deg, #e7d4b3 0 2px, #b89d76 2px 3px);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+  z-index: 0;
+}
+
+/* 左右羊皮紙內頁 */
+.album-page {
+  position: relative;
+  z-index: 1;
+  min-height: 470px;
+  padding: 40px 38px 30px;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 252, 242, 0.75), transparent 65%),
+    radial-gradient(circle at center, #fbf2df 0%, #ead5b0 100%);
+  overflow: hidden;
+}
+.album-page-left {
+  border-radius: 10px 0 0 10px;
+  box-shadow: inset -20px 0 28px rgba(96, 66, 33, 0.28), inset 0 -6px 14px rgba(112, 82, 46, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.album-page-right {
+  border-radius: 0 10px 10px 0;
+  box-shadow: inset 20px 0 28px rgba(96, 66, 33, 0.28), inset 0 -6px 14px rgba(112, 82, 46, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #382717;
+}
+.album-inner-border {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(176, 138, 84, 0.32);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* 中央打孔與金屬活頁環 */
+.album-rings {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  bottom: 15%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 4;
+  pointer-events: none;
+}
+.ring-unit {
+  position: relative;
+  width: 58px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ring-unit i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #24190e, #4a3520);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.75);
+}
+.ring-unit b {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff1be 0%, #d59c44 45%, #7e5218 85%, #4a2e0b 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* 左頁相片與紙膠帶 */
+.album-polaroid {
+  position: relative;
+  margin: 0;
+  width: 88%;
+  background: linear-gradient(180deg, #fffef9, #f7f0e1);
+  padding: 11px 11px 14px;
+  border-radius: 2px;
+  box-shadow: 0 12px 28px rgba(56, 38, 16, 0.32), 0 2px 5px rgba(56, 38, 16, 0.18);
+  transform: rotate(-2.4deg);
+  transition: transform 0.25s ease;
+}
+.album-polaroid:hover { transform: rotate(-1.2deg) scale(1.01); }
+.album-polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid rgba(120, 96, 62, 0.18);
+}
+.album-polaroid figcaption {
+  margin-top: 9px;
+  text-align: center;
+  color: #5b462d;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+.album-tape {
+  position: absolute;
+  width: 88px;
+  height: 24px;
+  background: linear-gradient(90deg, rgba(246, 226, 180, 0.58), rgba(252, 238, 202, 0.78), rgba(240, 215, 164, 0.58));
+  backdrop-filter: blur(1px);
+  box-shadow: 0 1px 4px rgba(60, 42, 18, 0.16);
+}
+.tape-tl { top: -9px; left: -24px; transform: rotate(-33deg); }
+.tape-br { bottom: 20px; right: -24px; transform: rotate(-37deg); }
+
+.album-leaf {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  width: 86px;
+  height: 86px;
+  color: #a68149;
+  pointer-events: none;
+}
+.album-photo-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  z-index: 2;
+}
+.album-mini-btn {
+  background: rgba(94, 69, 38, 0.1);
+  color: #4d3821;
+  border: 1px solid rgba(168, 131, 78, 0.65);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.album-mini-btn:hover {
+  background: rgba(168, 131, 78, 0.24);
+  border-color: #9e753b;
+}
+
+/* 右頁故事排版 */
+.album-story-head { text-align: center; }
+.album-emblem {
+  width: 112px;
+  height: 34px;
+  display: block;
+  margin: 0 auto 4px;
+}
+.album-place {
+  margin: 0 0 4px;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8f6b3a;
+  font-weight: 700;
+}
+.album-story-head h2 {
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.12;
+  color: #2b1d10;
+}
+.album-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 18px;
+  color: #b8873d;
+  font-size: 13px;
+}
+.album-divider span {
+  height: 1px;
+  width: 68px;
+  background: linear-gradient(90deg, transparent, #c2934c, transparent);
+}
+.album-story-body {
+  margin: 0;
+  padding: 0 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.78;
+  color: #3a2a1b;
+  flex: 1;
+}
+.album-sketch {
+  width: 100%;
+  height: 24px;
+  display: block;
+  margin-bottom: 10px;
+}
+.album-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  font-size: 19px;
+  color: #46321e;
+}
+.album-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #f5cf84;
+  background: linear-gradient(180deg, #d7a656, #a87730);
+  color: #fff9ea;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(168, 119, 48, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.album-arrow:hover:not(:disabled) { transform: scale(1.06); filter: brightness(1.1); }
+.album-arrow:disabled { opacity: 0.32; cursor: default; box-shadow: none; }
+
+/* 右下角 Return to Map 與 Next Site */
+.album-footer-actions {
+  position: absolute;
+  right: 14px;
+  bottom: -24px;
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+}
+.album-gold-btn {
+  background: linear-gradient(180deg, #523e24 0%, #281e12 100%);
+  color: #fce9bc;
+  border: 1.5px solid #f4c368;
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 19px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 16px rgba(244, 195, 104, 0.28);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.album-gold-btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
+.album-gold-btn.secondary {
+  background: linear-gradient(180deg, #3b3022 0%, #1e1811 100%);
+  border-color: #bfa06a;
+}
+
+@media (max-width: 720px) {
+  .album-book { grid-template-columns: 1fr; }
+  .album-rings, .album-tabs { display: none; }
+  .album-page { min-height: auto; border-radius: 10px; }
+  .album-footer-actions { position: static; justify-content: flex-end; margin-top: 14px; }
+}
+
+/* 完成提示框的拍照按鈕置中 */
+#completion .completion-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 50px;
+}
+
+#completion #take-photo {
+  min-width: 180px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.album-book {
+  width: 100%;
+  min-height: 520px;
+}
+
+.album-page {
+  min-height: 480px;
+  padding: 42px 44px 32px;
+}
+
+.album-story-head h2 {
+  font-size: clamp(26px, 2.8vw, 38px);
+  word-break: keep-all;
+}
+
+#album-footer-actions:not([hidden]) {
+  animation: albumBtnIn 0.35s ease-out both;
+}
+
+@keyframes albumBtnIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
