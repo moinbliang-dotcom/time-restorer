@@ -1,0 +1,134 @@
+/* Site atlas as an interactive globe with a stage list beside it. */
+.atlas.world-atlas {
+  width: min(1280px, calc(100vw - 32px)); height: min(800px, calc(100dvh - 32px));
+  max-height: none; overflow: hidden; padding: 0; background: #121c18;
+}
+.atlas.world-atlas[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 392px); }
+
+.world-stage {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; outline: none;
+  cursor: grab; touch-action: none; user-select: none;
+  background: radial-gradient(ellipse at 42% 40%, #22372d 0%, #14211b 46%, #0c1411 100%);
+}
+.world-stage.dragging { cursor: grabbing; }
+.world-stage:focus-visible { box-shadow: inset 0 0 0 2px #efca8b; }
+#world-globe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world-pins { position: absolute; inset: 0; pointer-events: none; }
+
+.world-pin {
+  position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none;
+  pointer-events: auto; cursor: pointer; transition: opacity .3s;
+}
+.world-pin.back { opacity: 0; pointer-events: none; }
+.world-pin:focus-visible { outline: 2px solid #fff0ba; outline-offset: -4px; }
+.pin-dot {
+  position: relative; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #f1ead4; background: #1a2922;
+  box-shadow: 0 0 0 3px #0a120f66, 0 2px 6px #000b; transition: transform .25s, background .25s;
+}
+.world-pin.restored .pin-dot { background: #f2cf8f; border-color: #fff5da; box-shadow: 0 0 14px #f7c76d, 0 0 0 3px #0a120f66; }
+.world-pin.next .pin-dot::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid #f0cf94;
+  animation: pin-pulse 1.8s ease-out infinite;
+}
+@keyframes pin-pulse { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.world-pin[aria-pressed="true"] .pin-dot { transform: scale(1.5); }
+.world-pin:hover .pin-dot { transform: scale(1.3); }
+.pin-label {
+  position: absolute; left: 50%; bottom: calc(100% - 2px); translate: -50% 0;
+  display: flex; align-items: baseline; gap: .4em; white-space: nowrap;
+  padding: .32rem .6rem .36rem; border-radius: 4px; border: 1px solid #efdcae4d;
+  background: #0f1a15ee; color: #fff6e1; font: 400 1.02rem/1 Georgia, serif;
+  box-shadow: 0 6px 16px #0008; pointer-events: none;
+  opacity: 0; transform: translateY(5px); transition: opacity .2s, transform .2s;
+}
+.pin-label small { font: 600 .66rem/1 "DM Sans", system-ui, sans-serif; color: #e6c98f; letter-spacing: .08em; }
+.world-pin:is(:hover, :focus-visible, [aria-pressed="true"]) .pin-label { opacity: 1; transform: none; }
+
+.world-hint {
+  position: absolute; top: 16px; left: 50%; translate: -50% 0; margin: 0;
+  padding: .32rem .8rem; border-radius: 2rem; background: #0e1813b8; color: #d9dcc9;
+  font-size: .78rem; letter-spacing: .02em; pointer-events: none; white-space: nowrap;
+}
+.world-legend {
+  position: absolute; left: 18px; bottom: 18px; display: flex; gap: 14px;
+  color: #cfd3c1; font-size: .76rem; pointer-events: none;
+}
+.world-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.world-legend i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #f1ead4; background: #1a2922; }
+.world-legend i.restored { background: #f2cf8f; border-color: #fff5da; box-shadow: 0 0 8px #f7c76d; }
+.world-legend i.next { background: transparent; border-color: #f0cf94; box-shadow: 0 0 0 2px #f0cf9455; }
+.world-controls {
+  position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px;
+}
+.world-controls .round-tool { width: 38px; height: 38px; font-size: 1.15rem; line-height: 1; background: #13201ae6; }
+
+/* Side panel */
+.atlas.world-atlas .atlas-sites {
+  display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
+  padding: clamp(16px, 2vw, 24px); border-left: 1px solid #ffffff14; background: #16211c;
+}
+.atlas.world-atlas .sites-heading { margin-bottom: 14px; flex-wrap: wrap; }
+.atlas.world-atlas .sites-heading h2 { font-size: clamp(1.7rem, 2.4vw, 2.3rem); }
+.atlas.world-atlas .sites-heading .expedition-progress { margin-left: 0; order: 3; width: 100%; }
+.atlas.world-atlas #atlas-close { margin-left: auto; }
+
+.world-card {
+  flex: none; overflow: hidden; border-radius: 10px; border: 1px solid #ffffff1f; background: #1e2c25;
+  box-shadow: 0 10px 30px #050b0866;
+}
+.world-card.swap { animation: card-swap .42s cubic-bezier(.2, .7, .2, 1); }
+@keyframes card-swap { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.world-card img { display: block; width: 100%; aspect-ratio: 2.1; object-fit: cover; }
+.world-card-body { padding: 14px 16px 16px; }
+.world-stage-no { margin: 0; color: #e8c88e; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.world-card h3 { margin: 4px 0 6px; font: 400 clamp(1.6rem, 2.2vw, 2rem)/1 Georgia, serif; letter-spacing: -.03em; color: #fff6e1; }
+.world-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; color: #c9cfbd; font-size: .82rem; }
+.world-coords { font-variant-numeric: tabular-nums; color: #a9b1a0; }
+.world-task { margin: 0 0 12px; color: #e7e6d7; font-size: .9rem; line-height: 1.45; }
+.world-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.world-tags span { padding: .2rem .55rem; border-radius: 2rem; font-size: .75rem; border: 1px solid #ffffff22; color: #d9dccb; }
+.world-status[data-state="restored"] { background: #f0cf9426; border-color: #f0cf9488; color: #ffe6b5; }
+.world-status[data-state="next"] { background: #c7f6a51c; border-color: #c7f6a566; color: #dff5c8; }
+.world-card-actions { display: flex; align-items: center; gap: 8px; }
+.world-card-actions .action { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 2rem; min-height: 44px; }
+.world-card-actions .action span { padding: 0; }
+.world-card-actions .round-tool { width: 40px; height: 40px; flex: none; }
+[data-icon].flip { transform: scaleX(-1); }
+
+.world-list-heading {
+  margin: 18px 0 8px; color: #c9cfbd; font: 600 .72rem/1 "DM Sans", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.atlas.world-atlas .site-grid { display: flex; flex-direction: column; gap: 3px; }
+.atlas.world-atlas .site-card {
+  display: grid; grid-template-columns: 24px 58px minmax(0, 1fr) 22px; align-items: center; gap: 10px;
+  aspect-ratio: auto; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; box-shadow: none; transform: none; overflow: visible; color: #fff6e1;
+}
+.atlas.world-atlas .site-card::before, .atlas.world-atlas .site-card::after { display: none; }
+.atlas.world-atlas .site-card:is(:hover, :focus-visible) { background: #ffffff0b; transform: none; box-shadow: none; }
+.atlas.world-atlas .site-card[aria-current="true"] { background: #f0cf9414; border-color: #f0cf9455; }
+.atlas.world-atlas .site-card img {
+  position: static; width: 58px; height: 38px; aspect-ratio: auto; border-radius: 4px; transform: none !important;
+}
+.atlas.world-atlas .site-card .caption { position: static; padding: 0; min-width: 0; }
+.atlas.world-atlas .site-card strong { display: block; font-size: 1.05rem; color: #fff6e1; }
+.atlas.world-atlas .site-card small { display: block; margin-top: 2px; color: #a9b1a0; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.atlas.world-atlas .site-card .completed { position: static; width: 20px; height: 20px; }
+.stage-no { font: italic 400 .95rem/1 Georgia, serif; color: #c7b58c; text-align: center; }
+.atlas.world-atlas .atlas-foot { margin-top: auto; padding-top: 16px; display: flex; gap: 8px; justify-content: stretch; }
+.atlas.world-atlas .atlas-foot .primary { flex: 1; }
+
+@media (max-width: 820px) {
+  .atlas.world-atlas { width: calc(100vw - 16px); height: calc(100dvh - 16px); overflow-y: auto; }
+  .atlas.world-atlas[open] { display: block; }
+  .world-stage { height: 52dvh; }
+  .atlas.world-atlas .atlas-sites { border-left: 0; border-top: 1px solid #ffffff14; overflow: visible; }
+  .world-hint { top: 10px; font-size: .72rem; }
+  .world-legend { left: 12px; bottom: 12px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-pin.next .pin-dot::after, .world-card.swap { animation: none; }
+}
