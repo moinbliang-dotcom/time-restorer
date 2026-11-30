@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1c16">
+  <title>Time Restorer</title>
+  <meta name="description" content="Restore the missing stonework at eight historical sites.">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="icons.css">
+  <link rel="stylesheet" href="discovery.css">
+  <link rel="stylesheet" href="interface.css">
+  <link rel="stylesheet" href="expedition-ui.css">
+  <link rel="stylesheet" href="audio.css">
+  <link rel="stylesheet" href="play-ui.css">
+  <link rel="stylesheet" href="instant-print.css">
+  <link rel="stylesheet" href="restoration-fx.css">
+  <link rel="stylesheet" href="ui-polish.css">
+  <link rel="stylesheet" href="album.css">
+</head>
+<body>
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <main class="frame" id="frame" aria-label="Restoration site" tabindex="-1">
+    <img id="landscape" class="landscape" alt="">
+    <div id="installed" class="installed" aria-hidden="true"></div>
+    <div class="gloom" aria-hidden="true"></div>
+    <div class="fog" aria-hidden="true"></div>
+    <div id="vivid" class="vivid" aria-hidden="true">
+      <img id="vivid-scene" class="vivid-scene" alt="">
+      <div id="vivid-installed" class="vivid-installed"></div>
+    </div>
+    <canvas id="guides" class="guides" aria-hidden="true"></canvas>
+    <div class="rays" aria-hidden="true"></div>
+    <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+    <div id="revive-flash" class="revive-flash" aria-hidden="true"></div>
+    <div id="milestone" class="milestone" aria-hidden="true"></div>
+    <div id="tray" class="tray" aria-label="Loose architectural components"></div>
+    <img id="carried" class="carried" alt="" hidden>
+    <div class="hands" aria-hidden="true">
+      <img class="hand" id="left-hand" alt="">
+      <img class="hand" id="right-hand" alt="">
+    </div>
+    <div id="instruction" class="instruction" aria-hidden="true"></div>
+    <canvas id="recovery-light" aria-hidden="true"></canvas>
+    <div id="photo-frame" class="photo-frame" aria-hidden="true" hidden>
+      <span id="countdown" class="countdown" hidden></span>
+    </div>
+    <div id="photo-flash" class="photo-flash" aria-hidden="true"></div>
+    <div class="screen-fade" id="screen-fade" aria-hidden="true"></div>
+  </main>
+  <header class="hud" id="hud" hidden>
+    <button id="site-button" class="site-button" type="button" title="Choose a site">
+      <span id="site-place" hidden></span>
+      <span class="site-name"><span id="site-name"></span><span class="chevron" aria-hidden="true"></span></span>
+    </button>
+    <div class="hud-actions">
+      <div class="progress" id="progress" role="img" aria-label="Repair progress">
+        <span id="progress-label">0%</span>
+        <span class="progress-marks" id="progress-marks" aria-hidden="true"></span>
+      </div>
+      <button id="album-open" class="icon-button album-button" type="button" aria-label="Album" title="Field album"><span data-icon="image" aria-hidden="true"></span><span class="album-count" id="album-count" aria-hidden="true" hidden></span></button>
+      <button hidden id="tracking" class="icon-button tracking-button" type="button" aria-pressed="false" title="Enable camera hand tracking">Hands</button>
+      <button id="pause" class="icon-button" type="button" aria-label="Pause" title="Pause · Esc"><span data-icon="pause" aria-hidden="true"></span></button>
+      <button id="fullscreen" class="icon-button" type="button" aria-label="Full screen" title="Full screen"><span data-icon="expand" aria-hidden="true"></span></button>
+    </div>
+  </header>
+  <aside class="field-caption" id="field-caption" aria-live="polite" aria-atomic="true" hidden>
+    <span data-icon="journal" aria-hidden="true"></span>
+    <p id="field-copy"></p>
+  </aside>
+  <footer id="status-bar" class="status-bar" hidden>
+    <p id="status" aria-live="polite"></p>
+    <div class="rotate-controls" id="rotate-controls" hidden>
+      <button type="button" id="rotate-left" aria-label="Rotate left"><span data-icon="rotate-left" aria-hidden="true"></span></button>
+      <button type="button" id="rotate-right" aria-label="Rotate right"><span data-icon="rotate-right" aria-hidden="true"></span></button>
+    </div>
+  </footer>
+  <section id="completion" class="completion" aria-labelledby="completion-title" hidden>
+    <div class="completion-heading">
+      <span class="completion-check" aria-hidden="true"><span data-icon="laurel"></span></span>
+      <div>
+        <h2 id="completion-title" tabindex="-1">Restoration complete</h2>
+        <p class="expedition-progress"></p><p id="completion-site" class="completion-site"></p>
+      </div>
+    </div>
+    <details class="site-note" id="site-note">
+      <summary><span data-icon="journal" aria-hidden="true"></span> Field notes</summary>
+      <p id="journal-intro"></p>
+      <div id="journal-entry" hidden>
+        <h3 id="journal-title"></h3>
+        <p id="journal-copy"></p>
+        <a id="journal-source" target="_blank" rel="noopener" hidden>English Heritage</a>
+      </div>
+      <p id="history-text"></p>
+    </details>
+    <div id="expedition-album" class="expedition-album" hidden>
+      <div id="album-sites"></div>
+    </div>
+    <div class="completion-actions">
+      <button class="action primary" id="next-site" type="button">Next site <span aria-hidden="true">→</span></button>
+      <button class="round-tool" id="take-photo" type="button" title="Take a photo · C" aria-label="Take a photo"><span data-icon="camera" aria-hidden="true"></span></button>
+    </div>
+
+  </section>
+  <section id="photo-controls" class="photo-controls" aria-label="Camera controls" hidden>
+    <p id="camera-status" aria-live="polite">Hold shutter or Space</p>
+    <div class="photo-actions">
+      <button id="close-camera" class="round-tool" aria-label="Leave camera" title="Leave camera · Esc" type="button"><span data-icon="close" aria-hidden="true"></span></button>
+      <button hidden id="photo-tracking" class="action" type="button" aria-pressed="false">Hands</button>
+      <button id="hold-photo" class="shutter-button" type="button" aria-label="Hold to take a photo" title="Hold to take a photo · Space"><span data-icon="shutter" aria-hidden="true"></span></button>
+    </div>
+  </section>
+  <dialog id="arrival" class="arrival" aria-labelledby="arrival-title">
+    <div class="arrival-scene" aria-hidden="true"></div>
+    <div class="arrival-motes" aria-hidden="true"></div>
+    <div class="arrival-content">
+      <h1 id="arrival-title">Time <em>Restorer</em></h1>
+      <div class="arrival-actions">
+        <button id="launch" class="action primary" type="button" autofocus><span data-icon="play" aria-hidden="true"></span><span id="launch-label">Begin</span></button>
+        <button id="browse" class="action" type="button"><span data-icon="compass" aria-hidden="true"></span>Choose site</button>
+        <button id="arrival-album" class="action" type="button"><span data-icon="image" aria-hidden="true"></span>Album</button>
+      </div>
+    </div>
+    <div class="arrival-destination">
+      <span class="arrival-place"><span data-icon="pin" aria-hidden="true"></span><span id="arrival-site">Stonehenge</span></span>
+      <span id="journey-percent">0%</span> <progress id="journey-meter" max="8" value="0" aria-label="Expedition progress"></progress>
+    </div>
+  </dialog>
+  <dialog id="atlas" class="atlas" aria-labelledby="sites-heading">
+    <section class="atlas-sites">
+      <div class="sites-heading">
+        <h2 id="sites-heading">Site atlas</h2>
+        <small class="expedition-progress"></small>
+        <button id="atlas-close" class="icon-button" type="button" aria-label="Close site atlas"><span data-icon="close" aria-hidden="true"></span></button>
+      </div>
+      <div id="site-grid" class="site-grid"></div>
+      <div class="atlas-foot">
+        <button id="begin" class="action primary" type="button">Begin at Stonehenge</button>
+        <button hidden type="button" id="atlas-tracking" class="action" aria-pressed="false" title="Enable camera hand tracking">Hands</button>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="menu" class="panel" aria-labelledby="menu-title">
+    <p class="eyebrow" id="paused-site"></p>
+    <h2 id="menu-title">Paused</h2>
+    <div id="pause-actions" class="panel-actions">
+      <button class="action primary" id="resume" type="button"><span data-icon="play" aria-hidden="true"></span>Resume</button>
+      <button class="action" id="restart" type="button">Restart site</button>
+      <button class="action" id="sound" type="button" aria-pressed="true">Sound on</button>
+      <button class="action" id="choose-site" type="button"><span data-icon="map" aria-hidden="true"></span>Sites</button>
+      <button class="action" id="menu-album" type="button"><span data-icon="image" aria-hidden="true"></span>Album</button>
+    </div>
+    <details class="pause-options"><summary><span data-icon="settings" aria-hidden="true"></span>Audio</summary>
+    <fieldset class="audio-mix">
+      <legend class="visually-hidden">Volume</legend>
+      <label>Music <input id="volume-music" type="range" min="0" max="100" data-sound-channel="music" aria-label="Music volume"><output for="volume-music"></output></label>
+      <label>Ambience <input id="volume-ambience" type="range" min="0" max="100" data-sound-channel="ambience" aria-label="Ambience volume"><output for="volume-ambience"></output></label>
+      <label>Effects <input id="volume-effects" type="range" min="0" max="100" data-sound-channel="effects" aria-label="Effects volume"><output for="volume-effects"></output></label>
+    </fieldset>
+    </details>
+    <details class="pause-options"><summary><span data-icon="hand" aria-hidden="true"></span>Controls</summary>
+      <p>Drag or pinch to lift. Turn your wrist or press <kbd>Q</kbd> / <kbd>E</kbd>. Release on green.</p>
+      <p><kbd>Tab</kbd> selects a stone. <kbd>Space</kbd> lifts or places it. Arrow keys move it.</p>
+    </details>
+  </dialog>
+  <dialog id="snapshot" class="panel snapshot" aria-labelledby="snapshot-title">
+    <h2 id="snapshot-title" class="visually-hidden">Your field photograph</h2>
+    <div class="film-machine">
+      <div class="machine-top">
+        <span class="machine-badge" aria-hidden="true"><span data-icon="camera"></span></span>
+        <span class="film-bands" aria-hidden="true"></span>
+        <span class="machine-light" aria-hidden="true"></span>
+        <button id="snapshot-close" class="machine-close" aria-label="Back to the restored site" title="Close" type="button"><span data-icon="close" aria-hidden="true"></span></button>
+        <span class="film-slot" aria-hidden="true"></span>
+      </div>
+      <div class="film-feed">
+        <figure class="snapshot-print">
+          <canvas id="print-sheet" role="img"></canvas>
+          <figcaption id="photo-caption" class="visually-hidden"></figcaption>
+        </figure>
+      </div>
+    </div>
+    <img id="snapshot-image" alt="" hidden>
+    <div class="panel-actions print-actions">
+      <a class="action primary download" id="download" download><span data-icon="save" aria-hidden="true"></span>Save print</a>
+      <button id="retake-photo" class="round-tool" type="button" aria-label="Retake photo" title="Retake"><span data-icon="retake" aria-hidden="true"></span></button>
+      <button id="snapshot-album" class="round-tool" type="button" aria-label="Open album" title="Saved to your album"><span data-icon="image" aria-hidden="true"></span></button>
+      <a id="download-original" class="round-tool" download aria-label="Save image without paper border" title="Save image only"><span data-icon="image" aria-hidden="true"></span></a>
+      <button id="snapshot-next-site" class="round-tool" type="button"><span data-icon="chevron-right" aria-hidden="true"></span></button>
+    </div>
+  </dialog>
+  <dialog id="album" class="album" aria-labelledby="album-title">
+    <header class="album-head">
+      <div>
+        <p class="eyebrow">Field album</p>
+        <h2 id="album-title">Expedition photographs</h2>
+        <p id="album-summary"></p>
+      </div>
+      <button id="album-close" class="icon-button" type="button" aria-label="Close album"><span data-icon="close" aria-hidden="true"></span></button>
+    </header>
+    <div id="album-grid" class="album-grid"></div>
+    <div id="album-viewer" class="album-viewer" hidden>
+      <img id="album-view-img" alt="">
+      <div class="album-viewer-bar">
+        <p id="album-view-caption"></p>
+        <a id="album-download" class="action primary" download><span data-icon="save" aria-hidden="true"></span>Save</a>
+        <button id="album-visit" class="action" type="button"><span data-icon="pin" aria-hidden="true"></span>Visit site</button>
+        <button id="album-back" class="action" type="button">Back to album</button>
+      </div>
+    </div>
+  </dialog>
+  <script src="levels.js"></script>
+  <script src="audio.js"></script>
+  <script src="discovery.js"></script>
+  <script src="instant-print.js"></script>
+  <script src="hand-motion.js"></script>
+  <script src="game.js"></script>
+  <script src="restoration-fx.js"></script>
+  <script src="album.js"></script>
+  <script src="tracking.js"></script>
+</body>
+</html>
