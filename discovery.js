@@ -3,10 +3,33 @@ const fieldJournal = (() => {
   const sites = {
     Stonehenge: {
       arrival: "Sarsen uprights on Salisbury Plain.",
-      discovery: "Stone tenons anchor the lintel.",
-      intro: "On Salisbury Plain, ancient builders raised a ring of stones and bridged the uprights with horizontal lintels.",
+      intro: [
+        "Thousands of years ago, people built a mysterious stone circle on the grasslands of what is now southern England.",
+        "Known as Stonehenge, this ancient monument was constructed in several stages between approximately 3000 BC and 1500 BC.",
+        "Its builders transported enormous stones from distant places and carefully arranged them into a remarkable structure.",
+        "But why did they build it? How did they move such enormous stones? And what happened to the people who created it?",
+        "Many mysteries remain hidden within these ancient stones.",
+        "Your mission is to restore the monument and uncover its forgotten history."
+      ],
+      milestones: [
+        {count: 1, text: "Restored the first stone: Some stones came from Wales, over 250 km away."},
+        {count: 3, text: "Restored the stone lintel at the top: Ancient builders used special stone joints."}
+      ],
       title: "A joint carved in stone",
       note: "The knob on each upright is a tenon. It fits into a socket beneath the lintel, keeping the horizontal stone from slipping sideways.",
+      dossier: [
+        ["Where and when", "Stonehenge stands on Salisbury Plain in Wiltshire, southern England. It was built and changed in several phases over many centuries. The first major henge earthwork dates to about 3000 BCE; the famous central stone settings were raised around 2500 BCE, in the late Neolithic period."],
+        ["The stones", "The larger sarsens are a type of silcrete. Most probably came from West Woods near Marlborough, about 32 km (20 miles) away; many average around 25 tonnes. The smaller stones grouped under the name “bluestones” include several rock types from the Preseli Hills in south-west Wales, more than 240 km (150 miles) away."],
+        ["How it was built", "People first shaped a circular earthwork with a ditch and banks. Later builders hauled, shaped and raised the stones using stone tools, timber, ropes and careful planning. The sarsen uprights and lintels were dressed to fit: raised tenons on the uprights slot into mortises (sockets) in the lintels. The lintels also meet one another with shaped joints, making the outer ring a continuous structure."],
+        ["The arrangement", "The sarsens form an outer circle capped by horizontal lintels and an inner horseshoe of five trilithons—pairs of uprights topped by a lintel. Bluestones were arranged in arcs and later rearranged. The monument’s main axis aligns with the midsummer sunrise and midwinter sunset."],
+        ["People and purpose", "Stonehenge was used over a long period for ceremonies and burials; cremated human remains were placed in and around the early monument. Its exact meaning and purpose are not known. The solar alignments are clear, while explanations of what they meant to the builders remain interpretations."],
+        ["The wider landscape", "Stonehenge is part of a wider prehistoric landscape that includes the Avenue, burial mounds and other monuments. Together with Avebury and associated sites, it is a UNESCO World Heritage property recognized for its Neolithic and Bronze Age monuments." ]
+      ],
+      sources: [
+        ["English Heritage: Building Stonehenge", "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/"],
+        ["English Heritage: Understanding Stonehenge", "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/understanding-stonehenge/"],
+        ["UNESCO World Heritage Centre", "https://whc.unesco.org/en/list/373/"]
+      ],
       trigger: 2,
       source: "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/"
     },
@@ -65,6 +88,8 @@ const fieldJournal = (() => {
   const overlay = document.getElementById("recovery-light");
   let site;
   let unlocked = false;
+  let shownMilestones = new Set();
+  let finalMilestonePending = false;
   let timer;
 
   function hideCard() {
@@ -128,6 +153,8 @@ const fieldJournal = (() => {
   function begin(spec, image) {
     site = sites[spec.name];
     unlocked = false;
+    shownMilestones = new Set();
+    finalMilestonePending = false;
     overlay.style.opacity = "0";
     lightScene(image, spec.name === "Stonehenge");
     showCard(site.arrival);
@@ -135,6 +162,15 @@ const fieldJournal = (() => {
 
   function repair(count, total) {
     overlay.style.opacity = String(count / total);
+    const milestone = site.milestones?.find(item => item.count === count && !shownMilestones.has(item.count));
+    if (milestone) {
+      shownMilestones.add(milestone.count);
+      unlocked = true;
+      finalMilestonePending = count === total;
+      showCard(milestone.text);
+      if (typeof siteAudio !== "undefined") siteAudio.discovery();
+      return;
+    }
     if (unlocked || count < (site.trigger || 1)) return;
     unlocked = true;
     showCard(site.discovery);
@@ -142,9 +178,15 @@ const fieldJournal = (() => {
   }
 
   function finish() {
-    hideCard();
+    if (!finalMilestonePending) hideCard();
     overlay.style.opacity = "1";
-    document.getElementById("journal-intro").textContent = site.intro;
+    const intro = document.getElementById("journal-intro");
+    intro.replaceChildren();
+    for (const text of Array.isArray(site.intro) ? site.intro : [site.intro]) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      intro.append(paragraph);
+    }
     const note = document.getElementById("journal-entry");
     note.hidden = !unlocked;
     document.getElementById("journal-title").textContent = site.title;
@@ -153,6 +195,34 @@ const fieldJournal = (() => {
     source.hidden = !site.source;
     if (site.source) source.href = site.source;
     else source.removeAttribute("href");
+    const details = document.getElementById("journal-full-details");
+    details.replaceChildren();
+    if (site.dossier) {
+      const heading = document.createElement("h4");
+      heading.textContent = "Stonehenge: building record";
+      details.append(heading);
+      for (const [title, copy] of site.dossier) {
+        const sectionTitle = document.createElement("h4");
+        sectionTitle.textContent = title;
+        const paragraph = document.createElement("p");
+        paragraph.textContent = copy;
+        details.append(sectionTitle, paragraph);
+      }
+      const sourcesHeading = document.createElement("h4");
+      sourcesHeading.textContent = "Sources";
+      const sources = document.createElement("ul");
+      for (const [label, href] of site.sources) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.textContent = label;
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        item.append(link);
+        sources.append(item);
+      }
+      details.append(sourcesHeading, sources);
+    }
   }
 
   return {begin, repair, finish, hideCard, overlay};

@@ -56,6 +56,7 @@
   </aside>
   <footer id="status-bar" class="status-bar" hidden>
     <p id="status" aria-live="polite"></p>
+    <button type="button" id="hint-button" class="hint-button" aria-controls="status">Hint</button>
     <div class="rotate-controls" id="rotate-controls" hidden>
       <button type="button" id="rotate-left" aria-label="Rotate left"><span data-icon="rotate-left" aria-hidden="true"></span></button>
       <button type="button" id="rotate-right" aria-label="Rotate right"><span data-icon="rotate-right" aria-hidden="true"></span></button>
@@ -71,11 +72,12 @@
     </div>
     <details class="site-note" id="site-note">
       <summary><span data-icon="journal" aria-hidden="true"></span> Field notes</summary>
-      <p id="journal-intro"></p>
+      <div id="journal-intro"></div>
       <div id="journal-entry" hidden>
         <h3 id="journal-title"></h3>
         <p id="journal-copy"></p>
         <a id="journal-source" target="_blank" rel="noopener" hidden>English Heritage</a>
+        <div id="journal-full-details"></div>
       </div>
       <p id="history-text"></p>
     </details>
@@ -109,6 +111,20 @@
       <span class="arrival-place"><span data-icon="pin" aria-hidden="true"></span><span id="arrival-site">Stonehenge</span></span>
       <span id="journey-percent">0%</span> <progress id="journey-meter" max="8" value="0" aria-label="Expedition progress"></progress>
     </div>
+  </dialog>
+  <dialog id="stonehenge-briefing" class="panel stonehenge-briefing" aria-labelledby="briefing-title">
+    <p class="eyebrow">Before the restoration</p>
+    <h2 id="briefing-title">A Stonehenge mission</h2>
+    <p>Thousands of years ago, people built a mysterious stone circle on the open grasslands of southern England. Over time, its original purpose was forgotten. Many stones fell, and the surrounding landscape slowly changed.</p>
+    <p>You are a restoration robot sent to explore the site, rebuild its damaged structures, and uncover the history hidden within the ancient stones.</p>
+    <dl class="briefing-facts">
+      <div><dt>Location</dt><dd>Wiltshire, England</dd></div>
+      <div><dt>Period</dt><dd>Neolithic and Bronze Age</dd></div>
+      <div><dt>Built by</dt><dd>Prehistoric communities</dd></div>
+      <div><dt>Purpose</dt><dd>Possibly ceremonial and astronomical</dd></div>
+    </dl>
+    <div class="panel-actions"><button id="enter-stonehenge" class="action primary" type="button">Explore Stonehenge <span aria-hidden="true">→</span></button></div>
+    <p class="briefing-source">Background: <a href="https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/timeline/" target="_blank" rel="noopener">English Heritage timeline</a> · <a href="https://whc.unesco.org/en/list/373/" target="_blank" rel="noopener">UNESCO World Heritage</a></p>
   </dialog>
   <dialog id="atlas" class="atlas" aria-labelledby="sites-heading">
     <section class="atlas-sites">

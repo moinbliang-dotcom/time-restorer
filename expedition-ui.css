@@ -138,6 +138,30 @@
   box-shadow: 0 1px 0 #afa990, 0 3px 7px #09120f70;
 }
 #album-sites figcaption { padding: 3px 2px 5px; }
+.stonehenge-briefing { width:min(690px,94vw); max-height:min(88dvh,760px); overflow:auto; }
+.stonehenge-briefing h2 { margin:0 0 14px; font:400 clamp(2rem,4vw,3.25rem)/1.05 Georgia,serif; }
+.stonehenge-briefing p { max-width:62ch; line-height:1.58; }
+.stonehenge-briefing .briefing-task { color:#f1d6a1; }
+.stonehenge-briefing .briefing-source { margin:20px 0 0; color:var(--soft); font-size:.8rem; }
+.stonehenge-briefing .briefing-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; margin:18px 0; }
+.stonehenge-briefing .briefing-facts div { border-top:1px solid #ffffff2b; padding-top:7px; }
+.stonehenge-briefing .briefing-facts dt { color:#f1d6a1; font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; }
+.stonehenge-briefing .briefing-facts dd { margin:.22rem 0 0; }
+.stonehenge-briefing a, #journal-full-details a { color:var(--gold); text-underline-offset:.18em; }
+#journal-intro p { margin:0 0 .55rem; }
+#journal-full-details { margin-top:1rem; }
+#journal-full-details h4 { margin:1rem 0 .2rem; color:#f0d9ad; font-size:.9rem; }
+#journal-full-details ul { padding-left:1.2rem; }
+#journal-full-details li { margin:.28rem 0; }
+.status-bar .hint-button {
+  min-height:34px; padding:6px 11px; border:1px solid #e6d3ad66; border-radius:7px;
+  color:#fff2d6; background:#273b30ed; font-family:inherit; font-size:.8rem; font-weight:500; line-height:1.1; cursor:pointer;
+}
+.status-bar .hint-button:hover { background:#3a5142; }
+.status-bar .hint-button:focus-visible { outline:2px solid #f0ca8d; outline-offset:2px; }
+@media (max-width:520px) {
+  .stonehenge-briefing .briefing-facts { grid-template-columns:1fr; gap:5px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .atlas .site-card, .atlas .site-card:is(:hover,:focus-visible,:active) {
     transition: none; transform: none;

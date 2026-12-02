@@ -9,6 +9,7 @@ const tray = byId("tray");
 const carried = byId("carried");
 const prompt = byId("instruction");
 const arrival = byId("arrival");
+const briefing = byId("stonehenge-briefing");
 const atlas = byId("atlas");
 const menu = byId("menu");
 const completion = byId("completion");
@@ -156,7 +157,17 @@ function updateCounter() {
   return count;
 }
 
-async function start(index) {
+async function start(index, fromBriefing = false) {
+  if (index === 0 && !fromBriefing) {
+    let seen = false;
+    try { seen = localStorage.getItem("timeRestorer.stonehengeBriefing") === "seen"; } catch {}
+    if (!seen) {
+      if (atlas.open) atlas.close();
+      if (arrival.open) arrival.close();
+      briefing.showModal();
+      return;
+    }
+  }
   if (loading) return;
   window.beginHandSession?.();
   loading = true;
@@ -180,6 +191,8 @@ async function start(index) {
     resetCarry();
     levelIndex = index;
     complete = false;
+    byId("hint-button").hidden = index !== 0;
+    byId("hint-button").textContent = "Hint";
     suggestedPart = null;
     examining = false;
     frame.classList.remove("complete");
@@ -453,6 +466,7 @@ function release(side) {
     return;
   }
   part.placed = true;
+  byId("hint-button").textContent = "Hint";
   part.seatedAt = performance.now();
   fieldJournal.repair(parts.filter(piece => piece.placed).length, parts.length);
 
@@ -466,6 +480,7 @@ function release(side) {
   settlePiece(part, {x:x+w/2,y:y+h/2,w,h}, 0, () => part.patch.classList.add("revealed"));
   placementSound();
   if (updateCounter() === parts.length) {
+    byId("hint-button").hidden = true;
     finish(keyboard);
   } else {
     const upcoming = parts.find(candidate => !candidate.placed && isSupported(candidate));
@@ -1182,6 +1197,23 @@ function makeAtlas() {
 
 const continueExpedition = () => start(Math.max(0, nextDestination()));
 byId("begin").onclick = continueExpedition;
+byId("enter-stonehenge").onclick = () => {
+  try { localStorage.setItem("timeRestorer.stonehengeBriefing", "seen"); } catch {}
+  briefing.close();
+  start(0, true);
+};
+byId("hint-button").onclick = () => {
+  if (levelIndex !== 0 || complete) return;
+  const placed = parts.filter(part => part.placed).length;
+  const hints = [
+    "Start with the two short upright stones; each one fits on top of a standing pillar.",
+    "The long lintel comes after both uprights. Look for the matching joint shapes at its ends.",
+    "Line up the lintel’s underside with the two upright tops, then release when the target turns green."
+  ];
+  const index = Math.min(placed, hints.length - 1);
+  setStatus(hints[index], true);
+  byId("hint-button").textContent = "Hint · " + (index + 1) + "/3";
+};
 byId("launch").onclick = () => {
   arrival.close();
   if (nextDestination() < 0) openAtlas();
