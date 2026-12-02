@@ -30,7 +30,8 @@ const siteAudio = (() => {
   } catch {}
 
   const buses = {};
-  const audioCache = new Map();
+  const effects = new Set();
+  let unlocked = false;
 
   let ctx, noiseBuffer, wind, scrape, musicBed;
   let scene = "quiet";
@@ -41,9 +42,7 @@ const siteAudio = (() => {
 
   let currentSite = null;
   let backgroundSource = null;
-  let backgroundGain = null;
-  let musicRequest = 0;
-  let sceneVersion = 0;
+
 
   const melody = [
     293.66, 369.99, 440, 554.37,
@@ -95,6 +94,8 @@ const siteAudio = (() => {
       );
     }
 
+    if (backgroundSource) backgroundSource.volume = settings.muted ? 0 : settings.music / 100 * .5;
+    for (const item of effects) item.audio.volume = settings.muted ? 0 : settings.effects / 100 * item.volume;
     for (const channel of Object.keys(defaults)) {
       if (buses[channel]) {
         buses[channel].gain.setTargetAtTime(
@@ -113,71 +114,16 @@ const siteAudio = (() => {
     return node;
   }
 
-  // Load and cache MP3 files
-  async function loadSound(path) {
-    if (!audioCache.has(path)) {
-      const loading = fetch(path)
-        .then(response => {
-          if (!response.ok) {
-            throw new Error("Audio not found: " + path);
-          }
-
-          return response.arrayBuffer();
-        })
-        .then(data => ctx.decodeAudioData(data))
-        .catch(error => {
-          audioCache.delete(path);
-          throw error;
-        });
-
-      audioCache.set(path, loading);
-    }
-
-    return audioCache.get(path);
-  }
-
-  // Play a single sound effect
-  async function playSound(
-    path,
-    volume = 0.85,
-    expectedSceneVersion = sceneVersion
-  ) {
-    if (settings.muted || document.hidden) return;
-
-    wake();
-
-    if (!ctx || !buses.effects) return;
-
-    try {
-      const buffer = await loadSound(path);
-
-      if (ctx.state !== "running") {
-        await ctx.resume();
-      }
-
-      if (
-        settings.muted ||
-        document.hidden ||
-        ctx.state !== "running" ||
-        expectedSceneVersion !== sceneVersion
-      ) return;
-
-      const source = ctx.createBufferSource();
-      const level = gain(buses.effects, volume);
-
-      source.buffer = buffer;
-      source.connect(level);
-
-      source.onended = () => {
-        source.disconnect();
-        level.disconnect();
-      };
-
-      source.start();
-
-    } catch (error) {
-      console.warn("Sound effect failed:", error);
-    }
+  function playSound(path, volume = .85) {
+    if (settings.muted || document.hidden || !unlocked) return;
+    const audio = new Audio(path);
+    const item = {audio, volume};
+    effects.add(item);
+    audio.volume = settings.effects / 100 * volume;
+    const cleanup = () => effects.delete(item);
+    audio.addEventListener("ended", cleanup, {once:true});
+    audio.addEventListener("error", cleanup, {once:true});
+    audio.play().catch(error => { cleanup(); console.warn("Sound effect failed:", error); });
   }
 
   // Celebration sound for stage completion
@@ -207,88 +153,30 @@ const siteAudio = (() => {
     return aliases[key] || key;
   }
 
-  // Stop previous background music
   function stopBackground() {
-    musicRequest++;
-
     if (backgroundSource) {
-      try {
-        backgroundSource.stop();
-      } catch {}
-
-      backgroundSource.disconnect();
+      backgroundSource.pause();
       backgroundSource = null;
-    }
-
-    if (backgroundGain) {
-      backgroundGain.disconnect();
-      backgroundGain = null;
     }
   }
 
-  // Play cultural background music
-  async function playBackground(siteName) {
+  function playBackground(siteName) {
     const key = normalizeSite(siteName);
     const path = backgroundFiles[key];
-
-    if (!path) {
-      console.warn("Unknown site:", siteName);
-      return;
-    }
-
-    if (currentSite === key && backgroundSource) {
-      return;
-    }
-
-    stopBackground();
+    if (!path) return;
+    if (currentSite !== key) stopBackground();
     currentSite = key;
-
-    if (musicBed && ctx) {
-      musicBed.gain.setTargetAtTime(
-        0, ctx.currentTime, .15
-      );
-    }
-
-    if (settings.muted || document.hidden) return;
-
-    wake();
-
-    if (!ctx || !buses.music) return;
-
-    const request = ++musicRequest;
-
-    try {
-      const buffer = await loadSound(path);
-
-      if (ctx.state !== "running") {
-        await ctx.resume();
-      }
-
-      if (
-        request !== musicRequest ||
-        currentSite !== key ||
-        settings.muted ||
-        document.hidden ||
-        ctx.state !== "running"
-      ) return;
-
-      backgroundSource = ctx.createBufferSource();
-      backgroundGain = gain(buses.music, 0);
-
-      backgroundSource.buffer = buffer;
+    if (musicBed && ctx) musicBed.gain.setTargetAtTime(0, ctx.currentTime, .15);
+    if (!unlocked || settings.muted || document.hidden) return;
+    if (!backgroundSource) {
+      backgroundSource = new Audio(path);
       backgroundSource.loop = true;
-      backgroundSource.connect(backgroundGain);
-
-      backgroundGain.gain.linearRampToValueAtTime(
-        0.5,
-        ctx.currentTime + 0.8
-      );
-
-      backgroundSource.start();
-
-    } catch (error) {
-      console.warn("Background music failed:", error);
     }
+    const audio = backgroundSource;
+    audio.volume = settings.music / 100 * .5;
+    if (audio.paused) audio.play().catch(error => {
+      if (backgroundSource === audio && error.name !== "AbortError") console.warn("Background music failed:", error);
+    });
   }
 
   // Change music when entering a new site
@@ -297,10 +185,6 @@ const siteAudio = (() => {
 
     if (!backgroundFiles[key]) {
       console.warn("Unknown site:", siteName);
-      return;
-    }
-
-    if (currentSite === key && backgroundSource) {
       return;
     }
 
@@ -393,15 +277,6 @@ const siteAudio = (() => {
       pad.start();
     }
 
-    // Preload frequently used sound effects
-    loadSound(soundFiles.celebration).catch(error => {
-      console.warn("Celebration preload failed:", error);
-    });
-
-    loadSound(soundFiles.stone).catch(error => {
-      console.warn("Stone sound preload failed:", error);
-    });
-
     const current = scene;
 
     scene = null;
@@ -409,7 +284,7 @@ const siteAudio = (() => {
   }
 
   function wake() {
-    if (settings.muted || document.hidden) return;
+    if (!unlocked || settings.muted || document.hidden) return;
 
     try {
       if (!ctx) startGraph();
@@ -469,22 +344,9 @@ const siteAudio = (() => {
   // Scene state and stage completion
   function setScene(next) {
     if (next !== scene) {
-      const previousScene = scene;
-
       scene = next;
       beat = 0;
-
-      if (previousScene !== null) {
-        sceneVersion++;
-      }
-
-      // Play celebration once after completing a stage
-      if (
-        previousScene === "restoring" &&
-        next === "restored"
-      ) {
-        celebration();
-      }
+      if (next === "quiet") clearSite();
 
       if (!ctx) return;
 
@@ -622,11 +484,13 @@ const siteAudio = (() => {
     settings.muted = !settings.muted;
 
     if (!settings.muted) {
+      unlocked = true;
       wake();
-
-      if (currentSite && !backgroundSource) {
-        playBackground(currentSite);
-      }
+      if (currentSite) playBackground(currentSite);
+    } else {
+      backgroundSource?.pause();
+      for (const item of effects) item.audio.pause();
+      effects.clear();
     }
 
     syncVolumes();
@@ -636,12 +500,13 @@ const siteAudio = (() => {
   // Unlock browser audio on physical interaction
   const unlock = event => {
     if (!event.isTrusted || settings.muted) return;
+    unlocked = true;
 
     if (ctx?.state !== "running") {
       wake();
     }
 
-    if (currentSite && !backgroundSource && ctx) {
+    if (currentSite && (!backgroundSource || backgroundSource.paused)) {
       playBackground(currentSite);
     }
   };
@@ -657,11 +522,14 @@ const siteAudio = (() => {
   // Pause audio when the browser tab is hidden
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      backgroundSource?.pause();
+      for (const item of effects) item.audio.pause();
+      effects.clear();
       ctx?.suspend().catch(() => {});
-    } else if (ctx) {
+    } else {
       wake();
 
-      if (currentSite && !backgroundSource) {
+      if (currentSite) {
         playBackground(currentSite);
       }
     }

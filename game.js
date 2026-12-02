@@ -477,7 +477,9 @@ function release(side) {
 }
 
 function finish(keyboard) {
+  if (complete) return;
   complete = true;
+  siteAudio.celebration();
   frame.classList.add("complete");
   const spec = LEVELS[levelIndex];
   byId("site-grid").children[levelIndex].querySelector(".completed").hidden = false;
@@ -499,7 +501,7 @@ function finish(keyboard) {
   byId("snapshot-next-site").title = byId("next-site").textContent;
   completion.hidden = false;
   if (keyboard) byId("completion-title").focus({preventScroll: true});
-  // Celebration is played once by audio.js on restoring -> restored.
+  // Celebration is triggered explicitly in finish().
 }
 
 function pathOf(part) {
