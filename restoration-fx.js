@@ -309,3 +309,72 @@ const restorationFx = (() => {
   return {setVitality};
 })();
 
+/*
+ * Mechanical-gripper bootstrap. The existing tracker stays authoritative for
+ * interactions; this read-only landmark tap just supplies the 3D palm basis.
+ * It is installed synchronously before the optional renderer loads, so the
+ * first camera session is captured on either the worker or compatibility path.
+ */
+(() => {
+  "use strict";
+  const tracking = window.portableTracking;
+  const source = {latest: null, sequence: 0};
+  window.restorerHandPoseSource = source;
+
+  function publish(result, width, height) {
+    if (!Array.isArray(result?.multiHandLandmarks)) return;
+    // Retain only the latest landmark sample, not a camera image or history.
+    source.latest = {landmarks: result.multiHandLandmarks.slice(0, 2),
+      width: width || 640, height: height || 480,
+      at: performance.now(), sequence: ++source.sequence};
+  }
+
+  if (tracking?.worker) {
+    const makeWorker = tracking.worker;
+    tracking.worker = function (...args) {
+      const worker = makeWorker.apply(this, args);
+      let width = 640, height = 480;
+      const send = worker.postMessage.bind(worker);
+      try {
+        worker.postMessage = function (message, ...transfer) {
+          if (message?.bitmap) {
+            width = message.bitmap.width || width;
+            height = message.bitmap.height || height;
+          }
+          return send(message, ...transfer);
+        };
+      } catch { /* use the camera's requested dimensions */ }
+      worker.addEventListener("message", ({data}) => {
+        try { publish(data, width, height); } catch { /* tracking is unaffected */ }
+      });
+      return worker;
+    };
+  }
+
+  if (tracking?.onPage) {
+    const openModel = tracking.onPage;
+    tracking.onPage = async function (...args) {
+      const model = await openModel.apply(this, args);
+      if (typeof model?.detect !== "function") return model;
+      const detect = model.detect.bind(model);
+      try {
+        model.detect = function (video, ...rest) {
+          const result = detect(video, ...rest);
+          try { publish(result, video.videoWidth, video.videoHeight); }
+          catch { /* tracking is unaffected */ }
+          return result;
+        };
+      } catch { /* a sealed compatibility model still works normally */ }
+      return model;
+    };
+  }
+
+  // index.html is a portable monolith with embedded original artwork.
+  // Keep the new renderer in its own file instead of rewriting that payload.
+  const script = document.createElement("script");
+  script.src = new URL("mechanical-hands-3d.js", document.currentScript?.src || location.href).href;
+  script.async = false;
+  script.onerror = () => console.warn("3D mechanical hands unavailable; using original sprites.");
+  document.head.append(script);
+})();
+
