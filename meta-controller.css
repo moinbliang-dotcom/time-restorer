@@ -1,0 +1,29 @@
+/* Meta controller link: connection chip and gamepad cursor. */
+.controller-chip {
+  position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); z-index: 2000;
+  transform: translateX(-50%); pointer-events: none;
+  padding: .5em 1em; border-radius: 2rem; border: 1px solid #e8d9b344;
+  background: #15221de6; color: var(--ink, #f7ecd4);
+  font: 500 .85rem/1.2 Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: .01em;
+  box-shadow: 0 6px 24px #0006; white-space: nowrap;
+}
+.controller-chip::before { content: "🎮"; margin-right: .5em; }
+.controller-chip.show { animation: controller-chip-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes controller-chip-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.pad-cursor {
+  position: fixed; left: 0; top: 0; z-index: 1999; pointer-events: none;
+  width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  border: 2px solid var(--gold, #edcc89); background: #edcc8922;
+  box-shadow: 0 0 0 1px #0007, 0 0 14px #ffc86b88;
+  transition: width .12s, height .12s, margin .12s, background .12s;
+}
+.pad-cursor::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px;
+  margin: -2px 0 0 -2px; border-radius: 50%; background: var(--gold, #edcc89);
+}
+.pad-cursor.grabbing { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: #edcc8966; }
+.pad-cursor[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .controller-chip.show { animation: none; } }
