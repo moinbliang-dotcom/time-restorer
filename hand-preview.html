@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Time Restorer — Mechanical Hand</title>
+  <style>
+    :root{color-scheme:dark;font:15px/1.5 Inter,system-ui,sans-serif;color:#e9dfc9;background:#191b17;--line:#bca26b29;--gold:#e7c17c}
+    *{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column}button,input{font:inherit}button{cursor:pointer;color:inherit}
+    header{padding:22px clamp(18px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
+    header p{margin:0;color:#c7b593;font-size:11px;letter-spacing:.16em;text-transform:uppercase}h1{font:400 clamp(24px,3vw,36px)/1.12 Georgia,serif;margin:5px 0 0;color:#f5ecd9}
+    .tag{border:1px solid #bca26b55;border-radius:100px;padding:7px 13px;color:var(--gold);font-size:11px;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+    main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:24px;max-width:1440px;width:100%;margin:0 auto;padding:24px clamp(18px,4vw,56px) 36px}
+    .stage{position:relative;min-height:520px;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:radial-gradient(ellipse at 48% 41%,#4d4c3e 0%,#262b25 52%,#171d1a 82%);touch-action:none;cursor:grab}
+    .stage:active{cursor:grabbing}.stage:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.8%,#b8af8540 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#b8af8540 50%,transparent 50.2%);opacity:.14;pointer-events:none}
+    canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 15px 17px #0008);z-index:1}
+    .stage-heading,.stage-hint{position:absolute;z-index:2;color:#cbbd9a;pointer-events:none}.stage-heading{top:22px;left:24px;font-size:10px;letter-spacing:.17em;text-transform:uppercase}.stage-heading strong{display:block;font-size:14px;letter-spacing:.09em;color:#f3e6c8;margin-top:6px}.stage-hint{bottom:19px;left:20px;right:20px;display:flex;justify-content:space-between;gap:12px;font-size:11px}
+    aside{border:1px solid var(--line);background:linear-gradient(155deg,#31332a,#1c201b);border-radius:15px;padding:24px 21px;align-self:start;box-shadow:0 16px 40px #0003}
+    .eyebrow{font-size:10px;color:#d9bd83;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px}h2{font:400 23px Georgia,serif;color:#f1e5ca;margin:0 0 16px}
+    .control{margin:19px 0}.control label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#d9d1bc}.control output{font:12px ui-monospace,monospace;color:#edce8d;background:#181c17;border:1px solid #cab17326;border-radius:5px;padding:3px 7px;min-width:46px;text-align:right}
+    input[type=range]{width:100%;margin:12px 0 0;accent-color:#dcb752;cursor:pointer}button{border:1px solid #b69a6150;background:#292d26;border-radius:7px;padding:10px 11px;font-size:12px}button:hover{background:#3f4332;border-color:#e2c688}button.primary{background:#dfbd74;color:#1d221b;font-weight:700;border-color:#edce8d}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:27px}
+    .materials{border-top:1px solid var(--line);margin-top:25px;padding-top:19px}.swatches{display:flex;gap:11px;align-items:center}.swatches span{height:22px;width:22px;border-radius:5px;box-shadow:inset 0 0 0 1px #fff3}.swatches span:first-child{background:#d5a026}.swatches span:nth-child(2){background:#30302d}.swatches span:nth-child(3){background:#b1b5b1}.note{font-size:12px;line-height:1.65;color:#a9a896;margin:10px 0 0}.error{position:absolute;inset:0;display:grid;place-items:center;z-index:3;text-align:center;padding:35px;background:#222b} [hidden]{display:none!important}
+    @media(max-width:780px){main{grid-template-columns:1fr;gap:15px;padding:16px}.stage{min-height:420px;height:52dvh}aside{width:100%}header{padding:15px 18px}.stage-hint{line-height:1.4}}
+  </style>
+</head>
+<body>
+  <header><div><p>Time Restorer · Engineering</p><h1>Mechanical Gripper</h1></div><span class="tag">Two-blade XR rig</span></header>
+  <main>
+    <section class="stage" id="stage" aria-label="Interactive mechanical arm model">
+      <canvas id="model" aria-hidden="true"></canvas>
+      <div class="stage-heading">Restoration unit / A–01 <strong>Two flat brushed-steel blades</strong></div>
+      <div class="stage-hint"><span>Drag to turn · use the controls to inspect all sides</span><span id="mesh-count">WebGL</span></div>
+      <div class="error" id="error" hidden>WebGL is unavailable in this browser. The game will continue to use its original 2D artwork.</div>
+    </section>
+    <aside>
+      <p class="eyebrow">Orientation &amp; articulation</p><h2>Inspect the hand</h2>
+      <div class="control"><label for="pitch">Pitch <output id="pitch-out"></output></label><input type="range" id="pitch" min="-90" max="90" value="-13"></div>
+      <div class="control"><label for="yaw">Yaw <output id="yaw-out"></output></label><input type="range" id="yaw" min="-180" max="180" value="18"></div>
+      <div class="control"><label for="roll">Roll <output id="roll-out"></output></label><input type="range" id="roll" min="-180" max="180" value="44"></div>
+      <div class="control"><label for="grip">Grip closure <output id="grip-out"></output></label><input type="range" id="grip" min="0" max="100" value="0"></div>
+      <div class="buttons"><button class="primary" id="auto" type="button" aria-pressed="false">Auto wrist</button><button id="reset" type="button">Reset pose</button></div>
+      <button id="mode" type="button" aria-pressed="true" style="width:100%;margin-top:10px">XR hand mode · switch to orbit</button>
+      <div class="materials"><p class="eyebrow">Material character</p><div class="swatches" aria-label="Yellow painted forearm, blackened steel, silver steel"><span></span><span></span><span></span></div><p class="note">Original industrial gripper styling fitted to the latest slim arm and calibrated XR rig. The hand mapping and grip point remain unchanged.</p></div>
+    </aside>
+  </main>
+  <script src="mechanical-hands-3d.js?v=xr-rigid-equal-jaws"></script>
+  <script>
+    (()=>{
+      const api=window.TimeRestorerHand3D,stage=document.getElementById("stage"),canvas=document.getElementById("model"),error=document.getElementById("error");
+      const renderer=api?.createRenderer(canvas,{onReady:ready=>{error.hidden=ready;},onError:()=>{error.hidden=false;}});
+      if(!renderer){error.hidden=false;return;}
+      document.getElementById("mesh-count").textContent=renderer.triangles.toLocaleString()+" triangles · 3D mesh";
+      const controls=Object.fromEntries(["pitch","yaw","roll","grip"].map(name=>[name,document.getElementById(name)]));
+      const defaults={pitch:0,yaw:0,roll:0,grip:0};let orbit=false,orbitAngle=0,previous=0,drag=null,xr=true;
+      const auto=document.getElementById("auto"),mode=document.getElementById("mode");
+      const read=name=>Number(controls[name].value);
+      function set(name,value){controls[name].value=Math.round(value);document.getElementById(name+"-out").value=controls[name].value+(name==="grip"?"%":"°");}
+      function setOrbit(value){orbit=value;if(value)orbitAngle=read("yaw");auto.setAttribute("aria-pressed",String(value));auto.textContent=value?"Stop rotation":xr?"Auto wrist":"Auto orbit";}
+      for(const name in controls){set(name,defaults[name]);controls[name].addEventListener("input",()=>{setOrbit(false);set(name,read(name));});}
+      auto.onclick=()=>setOrbit(!orbit);document.getElementById("reset").onclick=()=>{setOrbit(false);for(const name in defaults)set(name,defaults[name]);};
+      mode.onclick=()=>{xr=!xr;setOrbit(false);mode.setAttribute("aria-pressed",String(xr));mode.textContent=xr?"XR hand mode · switch to orbit":"Model orbit · switch to XR hand";};
+      stage.addEventListener("pointerdown",event=>{setOrbit(false);drag={x:event.clientX,y:event.clientY,yaw:read("yaw"),pitch:read("pitch")};stage.setPointerCapture(event.pointerId);});
+      stage.addEventListener("pointermove",event=>{if(!drag)return;const yaw=drag.yaw+(event.clientX-drag.x)*.48,pitch=drag.pitch+(event.clientY-drag.y)*.44;set("yaw",((yaw+540)%360)-180);set("pitch",Math.max(-90,Math.min(90,pitch)));});
+      stage.addEventListener("pointerup",()=>drag=null);stage.addEventListener("pointercancel",()=>drag=null);
+      function draw(time){
+        const dt=Math.min(50,time-previous||16);previous=time;
+        if(orbit){orbitAngle=((orbitAngle+dt*.045+540)%360)-180;set("yaw",orbitAngle);}
+        const delta=api.euler(read("pitch"),orbit?orbitAngle:read("yaw"),read("roll")), grip=read("grip")/100;
+        const w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(w*.26,h*.218);
+        const rotation=xr?api.relativeXRRotation(delta,api.euler(0,0,0),api.neutralPose("right")):delta;
+        const joints=xr?api.centeredJoints(api.defaultJoints("right",grip).map(p=>api.rotatePoint(rotation,p))):null;
+        const command={rotation,grip,scale,x:0,y:0,opacity:1,side:"right",joints};
+        const rig=api.rigTransforms(command,w,h);
+        const skin=api.gripperSkin(rig,command.side,grip);
+        const rear=api.rotatePoint(rig.arm,[0,-2.96-api.WRIST_Y,0]).map((v,i)=>v+rig.wrist[i]);
+        const pts=[...skin.points,rear];
+        const center=[0,1,2].map(i=>(Math.min(...pts.map(p=>p[i]))+Math.max(...pts.map(p=>p[i])))/2);
+        const perspective=Math.max(.70,Math.min(1.32,1+.085*center[2]));
+        renderer.render([{...command,x:w/2-center[0]*scale*perspective,y:h/2+center[1]*scale*perspective}],w,h);
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>

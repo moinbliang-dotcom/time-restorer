@@ -1,0 +1,85 @@
+/* Livelier interface: motion and light on the title, buttons, HUD and completion card. */
+
+/* Title screen: the opening shot develops from a faded print into colour. */
+.arrival-scene {
+  animation: site-arrival 2.5s cubic-bezier(.13, .66, .23, 1) both,
+    arrival-develop 3.4s .3s cubic-bezier(.3, .6, .2, 1) both;
+}
+@keyframes arrival-develop {
+  from { filter: grayscale(.85) sepia(.3) brightness(.7) contrast(.9); }
+  to { filter: none; }
+}
+.arrival-motes {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .75;
+  background-image:
+    radial-gradient(circle, #ffe9b0 0 1.2px, transparent 2px),
+    radial-gradient(circle, #fff4d6 0 1px, transparent 1.6px),
+    radial-gradient(circle, #ffd98f 0 1.4px, transparent 2.4px);
+  background-size: 210px 230px, 150px 170px, 320px 290px;
+  background-position: 0 0, 60px 90px, 130px 40px;
+  animation: motes-rise 26s linear infinite;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+@keyframes motes-rise {
+  to { background-position: 40px -460px, 20px -250px, 190px -580px; }
+}
+.arrival h1 {
+  /* A band of warm light passes across the title once. The second layer keeps the letters solid. */
+  background-image: linear-gradient(100deg, #fff8e800 35%, #ffd98f 50%, #fff8e800 65%), linear-gradient(#fff8e8, #fff8e8);
+  background-size: 50% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0, 0 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: title-sheen 2.4s 1.4s ease-in-out both;
+}
+@keyframes title-sheen { from { background-position: -60% 0, 0 0; } to { background-position: 160% 0, 0 0; } }
+.arrival-content > * { animation: rise-in .9s cubic-bezier(.2, .7, .2, 1) both; }
+.arrival-content > .arrival-actions { animation-delay: .35s; }
+.arrival-destination { animation: rise-in .9s .55s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Primary buttons catch a sweep of light. */
+.action.primary { position: relative; overflow: hidden; isolation: isolate; }
+.action.primary::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, #ffffffb0 48%, transparent 62%);
+  transform: translateX(-120%);
+}
+.action.primary:is(:hover, :focus-visible)::after { transform: translateX(120%); transition: transform .75s ease; }
+
+/* HUD */
+.hud .site-button { transition: text-shadow .3s; }
+.hud .site-button:hover { text-shadow: 0 1px 6px #0a100e, 0 0 18px #f0cf9466; }
+.hud-actions .icon-button { transition: background .2s, transform .2s; }
+.hud-actions .icon-button:active { transform: scale(.92); }
+.status-bar #status { box-shadow: 0 6px 20px #050c0855; }
+
+/* Completion card arrives with a laurel and a line of light along its top edge. */
+#completion { overflow: hidden; }
+#completion::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #f6d590, transparent);
+  animation: edge-light 2.4s .3s ease-in-out both;
+}
+@keyframes edge-light { from { transform: translateX(-100%); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+.completion-heading .completion-check { animation: laurel-in .9s .15s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes laurel-in { from { transform: scale(.2) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.completion-heading h2 { animation: rise-in .7s .2s cubic-bezier(.2, .7, .2, 1) both; }
+.completion-heading h2, .milestone strong { text-wrap: balance; }
+
+/* Field caption: the gold rule draws in before the note. */
+.field-caption { border-left: 0; }
+.field-caption::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #e5c991;
+  transform-origin: top; animation: rule-draw .5s ease-out both;
+}
+@keyframes rule-draw { from { transform: scaleY(0); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival-scene, .arrival-motes, .arrival h1, .arrival-content > *, .arrival-destination,
+  #completion::before, .completion-heading .completion-check, .completion-heading h2, .field-caption::before { animation: none; }
+  .arrival h1 { background: none; color: #fff8e8; }
+  .action.primary::after { display: none; }
+}
+
