@@ -1483,13 +1483,274 @@ dialog.album-dialog::backdrop {
 #completion #site-note, #completion #expedition-album, #album-footer-actions[hidden] { display: none; }
 @media(max-width:720px),(max-height:700px) { #snapshot.album-dialog {max-height:96dvh !important;overflow-y:auto !important;} }
 </style>
+<link rel="stylesheet" href="world-map.css">
+<link rel="stylesheet" href="restoration-fx.css">
+<link rel="stylesheet" href="ui-polish.css">
+<link rel="stylesheet" href="field-album.css">
+<link rel="stylesheet" href="meta-controller.css">
+<style>.stonehenge-briefing { width:min(690px,94vw); max-height:min(88dvh,760px); overflow:auto; }
+.stonehenge-briefing h2 { margin:0 0 14px; font:400 clamp(2rem,4vw,3.25rem)/1.05 Georgia,serif; }
+.stonehenge-briefing p { max-width:62ch; line-height:1.58; }
+.stonehenge-briefing .briefing-task { color:#f1d6a1; }
+.stonehenge-briefing .briefing-source { margin:20px 0 0; color:var(--soft); font-size:.8rem; }
+.stonehenge-briefing .briefing-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; margin:18px 0; }
+.stonehenge-briefing .briefing-facts div { border-top:1px solid #ffffff2b; padding-top:7px; }
+.stonehenge-briefing .briefing-facts dt { color:#f1d6a1; font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; }
+.stonehenge-briefing .briefing-facts dd { margin:.22rem 0 0; }
+.stonehenge-briefing a, #journal-full-details a { color:var(--gold); text-underline-offset:.18em; }
+#journal-intro p { margin:0 0 .55rem; }
+#journal-full-details { margin-top:1rem; }
+#journal-full-details h4 { margin:1rem 0 .2rem; color:#f0d9ad; font-size:.9rem; }
+#journal-full-details ul { padding-left:1.2rem; }
+#journal-full-details li { margin:.28rem 0; }
+.status-bar .hint-button {
+  min-height:34px; padding:6px 11px; border:1px solid #e6d3ad66; border-radius:7px;
+  color:#fff2d6; background:#273b30ed; font-family:inherit; font-size:.8rem; font-weight:500; line-height:1.1; cursor:pointer;
+}
+.status-bar .hint-button:hover { background:#3a5142; }
+.status-bar .hint-button:focus-visible { outline:2px solid #f0ca8d; outline-offset:2px; }
+@media (max-width:520px) {
+  .stonehenge-briefing .briefing-facts { grid-template-columns:1fr; gap:5px; }
+}
+
+#snapshot .album-mini-btn {display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1.2; vertical-align:middle;}
+body.training-active #hint-button {display:none;}
+#learning-record #record-content a {color:var(--gold);}
+</style>
+
+<!-- Annie -->
+ <style>
+/* === 關卡介紹畫面（Stage Introduction） === */
+#stage-intro.intro-dialog {
+  width: min(940px, 92vw) !important;
+  max-width: 92vw !important;
+  max-height: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 28px 16px 20px !important;
+  overflow: visible !important;
+}
+#stage-intro.intro-dialog::backdrop {
+  background: radial-gradient(circle at center, rgba(24, 19, 13, 0.45), rgba(10, 8, 6, 0.78));
+  backdrop-filter: blur(6px);
+}
+.intro-wrapper {
+  position: relative;
+  width: 100%;
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+/* 左上角 Stage Introduction 緞帶 */
+.intro-badge {
+  position: absolute;
+  top: -22px;
+  left: 22px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #523d23 0%, #2a1f12 100%);
+  color: #fce9bc;
+  border: 1.5px solid #f4c368;
+  border-radius: 10px;
+  padding: 9px 22px;
+  font-size: 20px;
+  font-style: italic;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(244, 195, 104, 0.38);
+}
+
+/* 主卡片：半透明暖棕磨砂玻璃 + 金色發光邊框 */
+.intro-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1.2fr;
+  gap: 28px;
+  align-items: center;
+  padding: 46px 42px 38px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(66, 51, 36, 0.84), rgba(38, 29, 20, 0.90));
+  backdrop-filter: blur(14px);
+  border: 2px solid #f2c572;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.68),
+    0 0 36px rgba(244, 195, 104, 0.28),
+    inset 0 0 24px rgba(255, 224, 156, 0.08);
+  color: #f8ecd4;
+}
+.intro-inner-border {
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(242, 197, 114, 0.3);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+/* 左側遺跡視覺 */
+.intro-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.intro-star {
+  width: 170px;
+  height: 52px;
+  margin-bottom: -14px;
+  z-index: 2;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 120, 0.75));
+}
+.intro-artwork-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(242, 197, 114, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  background: #241b12;
+}
+.intro-artwork-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: sepia(0.32) contrast(1.06) brightness(0.95);
+}
+
+/* 中央垂直分隔線 */
+.intro-divider-v {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 82%;
+  color: #f0c46c;
+  gap: 8px;
+}
+.intro-divider-v span {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(242, 197, 114, 0.65), transparent);
+}
+.intro-divider-v i { font-style: normal; font-size: 13px; }
+
+/* 右側文字區 */
+.intro-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.intro-head { text-align: center; }
+.intro-head h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-style: italic;
+  color: #fff2d4;
+  text-shadow: 0 2px 12px rgba(244, 195, 104, 0.3);
+}
+.intro-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: #f0c46c;
+  font-size: 13px;
+}
+.intro-flourish span {
+  height: 1px;
+  width: 80px;
+  background: linear-gradient(90deg, transparent, #e8bc66, transparent);
+}
+.intro-flourish i { font-style: normal; }
+
+/* Period & Location 列 */
+.intro-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(242, 197, 114, 0.22);
+  border-bottom: 1px solid rgba(242, 197, 114, 0.22);
+}
+.intro-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+.intro-icon { font-size: 16px; opacity: 0.9; }
+.intro-pill {
+  display: inline-block;
+  min-width: 78px;
+  text-align: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3ce85, #d5a352);
+  color: #2c1e10;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+.intro-val { color: #f8edd6; }
+
+/* 簡介內文 */
+.intro-desc {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #ebe0c9;
+}
+
+/* Start Restoration 按鈕 */
+.intro-start-btn {
+  align-self: center;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 260px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5e4725 0%, #2d2111 100%);
+  color: #ffeec4;
+  border: 1.8px solid #f7ca6e;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 23px;
+  font-style: italic;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(247, 202, 110, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.intro-start-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.14);
+}
+
+@media (max-width: 760px) {
+  .intro-card { grid-template-columns: 1fr; padding: 36px 24px 28px; }
+  .intro-divider-v { display: none; }
+}
+</style>
+
 </head>
 <body>
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
   <main class="frame" id="frame" aria-label="Restoration site" tabindex="-1">
     <img id="landscape" class="landscape" alt="">
     <div id="installed" class="installed" aria-hidden="true"></div>
+    <div class="gloom" aria-hidden="true"></div>
+    <div class="fog" aria-hidden="true"></div>
+    <div id="vivid" class="vivid" aria-hidden="true">
+      <img id="vivid-scene" class="vivid-scene" alt="">
+      <div id="vivid-installed" class="vivid-installed"></div>
+    </div>
     <canvas id="guides" class="guides" aria-hidden="true"></canvas>
+    <div class="rays" aria-hidden="true"></div>
+    <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+    <div id="revive-flash" class="revive-flash" aria-hidden="true"></div>
+    <div id="milestone" class="milestone" aria-hidden="true"></div>
     <div id="tray" class="tray" aria-label="Loose architectural components"></div>
     <img id="carried" class="carried" alt="" hidden>
     <div class="hands" aria-hidden="true">
@@ -1515,7 +1776,8 @@ dialog.album-dialog::backdrop {
         <span class="progress-marks" id="progress-marks" aria-hidden="true"></span>
       </div>
       <button hidden id="tracking" class="icon-button tracking-button" type="button" aria-pressed="false" title="Enable camera hand tracking">Hands</button>
-      <button id="pause" class="icon-button" type="button" aria-label="Pause" title="Pause · Esc"><span data-icon="pause" aria-hidden="true"></span></button>
+      <button id="album-open" class="icon-button album-button" type="button" aria-label="Album" title="Field album"><span data-icon="image" aria-hidden="true"></span><span class="album-count" id="album-count" aria-hidden="true" hidden></span></button>
+<button id="pause" class="icon-button" type="button" aria-label="Pause" title="Pause · Esc"><span data-icon="pause" aria-hidden="true"></span></button>
       <button id="fullscreen" class="icon-button" type="button" aria-label="Full screen" title="Full screen"><span data-icon="expand" aria-hidden="true"></span></button>
     </div>
   </header>
@@ -1525,6 +1787,7 @@ dialog.album-dialog::backdrop {
   </aside>
   <footer id="status-bar" class="status-bar" hidden>
     <p id="status" aria-live="polite"></p>
+<button type="button" id="hint-button" class="hint-button" aria-controls="status" hidden>Hint</button>
     <div class="rotate-controls" id="rotate-controls" hidden>
       <button type="button" id="rotate-left" aria-label="Rotate left"><span data-icon="rotate-left" aria-hidden="true"></span></button>
       <button type="button" id="rotate-right" aria-label="Rotate right"><span data-icon="rotate-right" aria-hidden="true"></span></button>
@@ -1541,12 +1804,13 @@ dialog.album-dialog::backdrop {
     
     <details class="site-note" id="site-note" hidden>
       <summary>Field notes</summary>
-      <p id="journal-intro"></p>
+      <div id="journal-intro"></div>
       <div id="journal-entry" hidden>
         <h3 id="journal-title"></h3>
         <p id="journal-copy"></p>
         <a id="journal-source" target="_blank" rel="noopener" hidden>English Heritage</a>
       </div>
+      <div id="journal-full-details"></div>
       <p id="history-text"></p>
     </details>
     <div id="expedition-album" class="expedition-album" hidden>
@@ -1567,11 +1831,12 @@ dialog.album-dialog::backdrop {
   </section>
   <dialog id="arrival" class="arrival" aria-labelledby="arrival-title">
     <div class="arrival-scene" aria-hidden="true"></div>
-    <div class="arrival-content">
+    <div class="arrival-motes" aria-hidden="true"></div><div class="arrival-content">
       <h1 id="arrival-title">Time <em>Restorer</em></h1>
       <div class="arrival-actions">
         <button id="launch" class="action primary" type="button" autofocus><span data-icon="play" aria-hidden="true"></span><span id="launch-label">Begin</span></button>
-        <button id="browse" class="action" type="button"><span data-icon="compass" aria-hidden="true"></span>Choose site</button>
+        <button id="arrival-album" class="action" type="button"><span data-icon="image" aria-hidden="true"></span>Album</button>
+<button id="browse" class="action" type="button"><span data-icon="compass" aria-hidden="true"></span>Choose site</button>
       </div>
     </div>
     <div class="arrival-destination">
@@ -1579,13 +1844,59 @@ dialog.album-dialog::backdrop {
       <span id="journey-percent">0%</span> <progress id="journey-meter" max="8" value="0" aria-label="Expedition progress"></progress>
     </div>
   </dialog>
-  <dialog id="atlas" class="atlas" aria-labelledby="sites-heading">
+  <dialog id="stonehenge-briefing" class="panel stonehenge-briefing" aria-labelledby="briefing-title">
+    <p class="eyebrow">Before the restoration</p>
+    <h2 id="briefing-title">A Stonehenge mission</h2>
+    <p>Thousands of years ago, people built a mysterious stone circle on the open grasslands of southern England. Over time, its original purpose was forgotten. Many stones fell, and the surrounding landscape slowly changed.</p>
+    <p>You are a restoration robot sent to explore the site, rebuild its damaged structures, and uncover the history hidden within the ancient stones.</p>
+    <dl class="briefing-facts">
+      <div><dt>Location</dt><dd>🇬🇧 Wiltshire, England</dd></div>
+      <div><dt>Period</dt><dd>Neolithic and Bronze Age</dd></div>
+      <div><dt>Built by</dt><dd>Prehistoric communities</dd></div>
+      <div><dt>Purpose</dt><dd>Possibly ceremonial and astronomical</dd></div>
+    </dl>
+    <div class="panel-actions"><button id="enter-stonehenge" class="action primary" type="button">Explore Stonehenge <span aria-hidden="true">→</span></button></div>
+    <p class="briefing-source">Background: <a href="https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/timeline/" target="_blank" rel="noopener">English Heritage timeline</a> · <a href="https://whc.unesco.org/en/list/373/" target="_blank" rel="noopener">UNESCO World Heritage</a></p>
+  </dialog>
+<dialog id="learning-record" class="panel stonehenge-briefing" aria-labelledby="record-title"><h2 id="record-title">Stonehenge building record</h2><div id="record-content"></div><button id="close-record" class="action primary" type="button">Back to story</button></dialog>
+<dialog id="atlas" class="atlas world-atlas" aria-labelledby="sites-heading">
+    <div class="world-stage" id="world-stage" tabindex="0" aria-label="World map. Drag or use the arrow keys to turn the globe. Plus and minus zoom.">
+      <canvas id="world-globe" aria-hidden="true"></canvas>
+      <div class="world-pins" id="world-pins" aria-label="Restoration sites"></div>
+      <p class="world-hint" aria-hidden="true">Drag to turn · Scroll to zoom · Choose a pin</p>
+      <div class="world-legend" aria-hidden="true">
+        <span><i class="restored"></i>Restored</span>
+        <span><i class="next"></i>Next</span>
+        <span><i></i>Awaiting</span>
+      </div>
+      <div class="world-controls">
+        <button type="button" id="world-zoom-in" class="round-tool" aria-label="Zoom in">+</button>
+        <button type="button" id="world-zoom-out" class="round-tool" aria-label="Zoom out">−</button>
+        <button type="button" id="world-recenter" class="round-tool" aria-label="Centre the selected site"><span data-icon="compass" aria-hidden="true"></span></button>
+      </div>
+    </div>
     <section class="atlas-sites">
       <div class="sites-heading">
         <h2 id="sites-heading">Site atlas</h2>
         <small class="expedition-progress"></small>
         <button id="atlas-close" class="icon-button" type="button" aria-label="Close site atlas"><span data-icon="close" aria-hidden="true"></span></button>
       </div>
+      <article class="world-card" id="world-card" aria-live="polite">
+        <img alt="">
+        <div class="world-card-body">
+          <p class="world-stage-no"></p>
+          <h3></h3>
+          <p class="world-meta"><span class="world-place"></span><span class="world-coords"></span></p>
+          <p class="world-task"></p>
+          <p class="world-tags"><span class="world-status"></span><span class="world-pieces"></span></p>
+          <div class="world-card-actions">
+            <button type="button" id="world-prev" class="round-tool" aria-label="Previous site"><span data-icon="chevron-right" class="flip" aria-hidden="true"></span></button>
+            <button type="button" id="world-travel" class="action primary"><span data-icon="pin" aria-hidden="true"></span><span id="world-travel-label">Travel</span></button>
+            <button type="button" id="world-next" class="round-tool" aria-label="Next site"><span data-icon="chevron-right" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </article>
+      <h3 class="world-list-heading">Stages</h3>
       <div id="site-grid" class="site-grid"></div>
       <div class="atlas-foot">
         <button id="begin" class="action primary" type="button">Begin at Stonehenge</button>
@@ -1593,6 +1904,72 @@ dialog.album-dialog::backdrop {
       </div>
     </section>
   </dialog>
+
+  <!-- Annie -->
+  <dialog id="stage-intro" class="intro-dialog" aria-labelledby="intro-title">
+    <div class="intro-wrapper">
+      <!-- 左上角 Stage Introduction 緞帶 -->
+      <div class="intro-badge">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 20V5.5Z"/>
+          <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 20V5.5Z"/>
+        </svg>
+        <span>Stage Introduction</span>
+      </div>
+
+      <div class="intro-card">
+        <div class="intro-inner-border" aria-hidden="true"></div>
+
+        <!-- 左側：遺跡視覺與星芒裝飾 -->
+        <div class="intro-visual">
+          <svg class="intro-star" viewBox="0 0 180 60" aria-hidden="true">
+            <path d="M18 52 A82 54 0 0 1 162 52" fill="none" stroke="#f5d183" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
+            <path d="M90 4 L93 24 L112 27 L93 30 L90 50 L87 30 L68 27 L87 24 Z" fill="#ffe6a3"/>
+          </svg>
+          <div class="intro-artwork-frame">
+            <img id="intro-image" alt="">
+          </div>
+        </div>
+
+        <!-- 中央金色菱形分隔線 -->
+        <div class="intro-divider-v" aria-hidden="true">
+          <span></span><i>✦</i><span></span>
+        </div>
+
+        <!-- 右側：建築名稱、年代、地點、簡介與開始按鈕 -->
+        <div class="intro-info">
+          <div class="intro-head">
+            <h2 id="intro-title">Stonehenge</h2>
+            <div class="intro-flourish" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+          </div>
+
+          <div class="intro-meta">
+            <div class="intro-row">
+              <span class="intro-icon" aria-hidden="true">📅</span>
+              <span class="intro-pill">Period</span>
+              <span id="intro-period" class="intro-val">c. 3000 – 2000 BCE</span>
+            </div>
+            <div class="intro-row">
+              <span class="intro-icon" aria-hidden="true">📍</span>
+              <span class="intro-pill">Location</span>
+              <span id="intro-location" class="intro-val">Wiltshire, United Kingdom</span>
+            </div>
+          </div>
+
+          <p id="intro-desc" class="intro-desc"></p>
+
+          <button id="intro-start-btn" class="intro-start-btn" type="button">
+            <span aria-hidden="true">⚒</span>
+            <span>Start Restoration</span>
+            <span aria-hidden="true">❯</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="menu" class="panel" aria-labelledby="menu-title">
     <p class="eyebrow" id="paused-site"></p>
     <h2 id="menu-title">Paused</h2>
@@ -1600,7 +1977,8 @@ dialog.album-dialog::backdrop {
       <button class="action primary" id="resume" type="button"><span data-icon="play" aria-hidden="true"></span>Resume</button>
       <button class="action" id="restart" type="button">Restart site</button>
       <button class="action" id="sound" type="button" aria-pressed="true">Sound on</button>
-      <button class="action" id="choose-site" type="button"><span data-icon="map" aria-hidden="true"></span>Sites</button>
+      <button class="action" id="menu-album" type="button"><span data-icon="image" aria-hidden="true"></span>Album</button>
+<button class="action" id="choose-site" type="button"><span data-icon="map" aria-hidden="true"></span>Sites</button>
     </div>
       <button type="button" class="action" id="replay-training"><span data-icon="hand" aria-hidden="true"></span>Hand practice</button>
     <details class="pause-options"><summary><span data-icon="settings" aria-hidden="true"></span>Audio</summary>
@@ -1647,7 +2025,8 @@ dialog.album-dialog::backdrop {
           </figure>
 
           <div class="album-photo-tools">
-            <button id="retake-photo" class="album-mini-btn" type="button">↻ Retake</button>
+            <button id="snapshot-album" class="round-tool" type="button" aria-label="Open album" title="Saved to your album"><span data-icon="image" aria-hidden="true"></span></button>
+<button id="retake-photo" class="album-mini-btn" type="button">↻ Retake</button>
             
             <a class="album-mini-btn" id="download-original" download>↓ Save image</a>
             <a id="download" download hidden></a>
@@ -1687,6 +2066,7 @@ dialog.album-dialog::backdrop {
           </div>
 
           <p id="album-story-body" class="album-story-body"></p>
+<button id="open-record" class="album-mini-btn" type="button" hidden>Read the building record</button>
 
           <div class="album-bottom-area">
             <svg class="album-sketch" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
@@ -1704,7 +2084,7 @@ dialog.album-dialog::backdrop {
       </div>
 
       <div id="album-footer-actions" class="album-footer-actions" hidden>
-        <button id="snapshot-next-site" class="album-gold-btn secondary" type="button">Next Site ❯</button>
+        <button id="snapshot-next-site" class="album-gold-btn" type="button">Next Site ❯</button>
         <button id="album-return-map" class="album-gold-btn" type="button">🗺 Return to Map ❯</button>
       </div>
     </div>
@@ -1726,7 +2106,7 @@ dialog.album-dialog::backdrop {
   <script>const LEVELS = [
   {
     "name": "Stonehenge",
-    "place": "United Kingdom",
+    "place": "🇬🇧 United Kingdom",
     "task": "Fit both joint stones, then set the lintel across the uprights.",
     "record": "Stonehenge’s builders shaped joints to connect the horizontal lintels to the uprights.",
     "scene": "assets/scene-1.webp",
@@ -1882,7 +2262,7 @@ dialog.album-dialog::backdrop {
   },
   {
     "name": "Great Wall",
-    "place": "China",
+    "place": "🇨🇳 China",
     "task": "Rebuild the parapet from the lower course to the coping stones.",
     "record": "Courses of masonry carry the wall’s weight down into the rampart. The stones along the top shield the masonry below.",
     "scene": "assets/scene-2.webp",
@@ -2002,7 +2382,7 @@ dialog.album-dialog::backdrop {
   },
   {
     "name": "Giza Pyramid",
-    "place": "Egypt",
+    "place": "🇪🇬 Egypt",
     "task": "Seat the foundation block, then fit the three sloping casing stones.",
     "record": "Fine limestone casing stones once gave the pyramid its smooth outer surface. Their angled faces continued the slope of the courses above.",
     "scene": "assets/scene-3.webp",
@@ -2176,7 +2556,7 @@ dialog.album-dialog::backdrop {
   },
   {
     "name": "Chichén Itzá",
-    "place": "Mexico",
+    "place": "🇲🇽 Mexico",
     "task": "Build up the stairway and finish with the crown tread block.",
     "record": "El Castillo’s stairways rise through the terraces to the summit temple. Each tread lines up with the stonework on either side.",
     "scene": "assets/scene-4.webp",
@@ -2350,7 +2730,7 @@ dialog.album-dialog::backdrop {
   },
   {
     "name": "Parthenon",
-    "place": "Greece",
+    "place": "🇬🇷 Greece",
     "task": "Restore the fluted triglyph and marble metope beneath the sculpted pediment.",
     "record": "Sculptures once filled the triangular pediments above the Parthenon’s columns. A low plinth supported the figures.",
     "scene": "assets/scene-5.webp",
@@ -2586,7 +2966,7 @@ dialog.album-dialog::backdrop {
   },
   {
     "name": "Colosseum",
-    "place": "Italy",
+    "place": "🇮🇹 Italy",
     "task": "Work inward from the two outer wedges and close the crown with the keystone.",
     "record": "Wedge-shaped voussoirs transfer the arch’s load into its supports. The keystone closes the ring at the crown.",
     "scene": "assets/scene-6.webp",
@@ -2786,7 +3166,7 @@ dialog.album-dialog::backdrop {
   },
   {
     "name": "Machu Picchu",
-    "place": "Peru",
+    "place": "🇵🇪 Peru",
     "task": "Seat the basal footing, then interlock the five irregular wall stones.",
     "record": "Inca masons shaped neighbouring stones to lock together. The wall’s irregular joints follow the edges of the individual stones.",
     "scene": "assets/scene-7.webp",
@@ -3144,7 +3524,7 @@ dialog.album-dialog::backdrop {
   },
   {
     "name": "Angkor Wat",
-    "place": "Cambodia",
+    "place": "🇰🇭 Cambodia",
     "task": "Rebuild the moulded plinth and lotus jambs before assembling the carved lintel.",
     "record": "Carved sandstone lintels frame the passage into temple galleries. These three segments reconnect the lotus relief above the doorway.",
     "scene": "assets/scene-8.webp",
@@ -3483,188 +3863,556 @@ dialog.album-dialog::backdrop {
 ];
 </script>
   <script>// Synthesize the landscape locally. All sound passes through one of three mix channels.
+// Time Restorer Audio System
+// Cultural background music, stone impact and celebration sounds.
+
 const siteAudio = (() => {
-  const defaults = {music: 65, ambience: 60, effects: 80};
+  const defaults = {
+    music: 65,
+    ambience: 60,
+    effects: 80
+  };
+
   const settings = {...defaults, muted: false};
+
   try {
-    const saved = JSON.parse(localStorage.getItem("timeRestorer.mix"));
+    const saved = JSON.parse(
+      localStorage.getItem("timeRestorer.mix")
+    );
+
     if (saved) {
       for (const channel of Object.keys(defaults)) {
-        if (Number.isFinite(saved[channel])) settings[channel] = Math.max(0, Math.min(100, saved[channel]));
+        if (Number.isFinite(saved[channel])) {
+          settings[channel] = Math.max(
+            0, Math.min(100, saved[channel])
+          );
+        }
       }
+
       settings.muted = saved.muted === true;
     }
   } catch {}
+
   const buses = {};
+  const effects = new Set();
+  let unlocked = false;
+
   let ctx, noiseBuffer, wind, scrape, musicBed;
-  let scene = "quiet", beat = 0, nextNote = 0, lastFit = -1;
+  let scene = "quiet";
+  let beat = 0;
+  let nextNote = 0;
+  let lastFit = -1;
   let glideTarget = 0;
-  const melody = [293.66, 369.99, 440, 554.37, 493.88, 440, 369.99, 329.63];
-  const durations = [1.2, 1.2, 2.4, 1.2, 1.2, 2.4, 1.2, 2.4];
+
+  let currentSite = null;
+  let backgroundSource = null;
+
+
+  const melody = [
+    293.66, 369.99, 440, 554.37,
+    493.88, 440, 369.99, 329.63
+  ];
+
+  const durations = [
+    1.2, 1.2, 2.4, 1.2,
+    1.2, 2.4, 1.2, 2.4
+  ];
+
   const soundButton = document.getElementById("sound");
 
+  // Sound effect files
+  const soundFiles = {
+    celebration: "assets/Celebration%20sounds.mp3",
+    stone: "assets/stone_block_impact.mp3"
+  };
+
+  // Cultural background music files
+  const backgroundFiles = {
+    stonehenge: "assets/stonehenge.mp3",
+    great_wall: "assets/great_wall.mp3",
+    giza_pyramid: "assets/giza_pyramid.mp3",
+    chichen_itza: "assets/chichen_itza.mp3",
+    parthenon: "assets/parthenon.mp3",
+    colosseum: "assets/colosseum.mp3",
+    machu_picchu: "assets/machu_picchu.mp3",
+    angkor_wat: "assets/angkor_wat.mp3"
+  };
+
   function save() {
-    try { localStorage.setItem("timeRestorer.mix", JSON.stringify(settings)); } catch {}
+    try {
+      localStorage.setItem(
+        "timeRestorer.mix",
+        JSON.stringify(settings)
+      );
+    } catch {}
   }
+
   function syncVolumes() {
-    soundButton.textContent = settings.muted ? "Sound off" : "Sound on";
-    soundButton.setAttribute("aria-pressed", String(!settings.muted));
+    if (soundButton) {
+      soundButton.textContent =
+        settings.muted ? "Sound off" : "Sound on";
+
+      soundButton.setAttribute(
+        "aria-pressed",
+        String(!settings.muted)
+      );
+    }
+
+    if (backgroundSource) backgroundSource.volume = settings.muted ? 0 : settings.music / 100 * .5;
+    for (const item of effects) item.audio.volume = settings.muted ? 0 : settings.effects / 100 * item.volume;
     for (const channel of Object.keys(defaults)) {
-      if (buses[channel]) buses[channel].gain.setTargetAtTime(settings.muted ? 0 : settings[channel] / 100, ctx.currentTime, .025);
+      if (buses[channel]) {
+        buses[channel].gain.setTargetAtTime(
+          settings.muted ? 0 : settings[channel] / 100,
+          ctx.currentTime,
+          .025
+        );
+      }
     }
   }
+
   function gain(output, value) {
     const node = ctx.createGain();
     node.gain.value = value;
     node.connect(output);
     return node;
   }
+
+  function playSound(path, volume = .85) {
+    if (settings.muted || document.hidden || !unlocked) return;
+    const audio = new Audio(path);
+    const item = {audio, volume};
+    effects.add(item);
+    audio.volume = settings.effects / 100 * volume;
+    const cleanup = () => effects.delete(item);
+    audio.addEventListener("ended", cleanup, {once:true});
+    audio.addEventListener("error", cleanup, {once:true});
+    audio.play().catch(error => { cleanup(); console.warn("Sound effect failed:", error); });
+  }
+
+  // Celebration sound for stage completion
+  function celebration() {
+    playSound(soundFiles.celebration, 0.85);
+  }
+
+  // Normalize site names
+  function normalizeSite(name) {
+    const key = String(name || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[\s-]+/g, "_");
+
+    const aliases = {
+      greatwall: "great_wall",
+      great_wall_of_china: "great_wall",
+      giza: "giza_pyramid",
+      pyramid: "giza_pyramid",
+      chichenitza: "chichen_itza",
+      machupicchu: "machu_picchu",
+      angkorwat: "angkor_wat"
+    };
+
+    return aliases[key] || key;
+  }
+
+  function stopBackground() {
+    if (backgroundSource) {
+      backgroundSource.pause();
+      backgroundSource = null;
+    }
+  }
+
+  function playBackground(siteName) {
+    const key = normalizeSite(siteName);
+    const path = backgroundFiles[key];
+    if (!path) return;
+    if (currentSite !== key) stopBackground();
+    currentSite = key;
+    if (musicBed && ctx) musicBed.gain.setTargetAtTime(0, ctx.currentTime, .15);
+    if (!unlocked || settings.muted || document.hidden) return;
+    if (!backgroundSource) {
+      backgroundSource = new Audio(path);
+      backgroundSource.loop = true;
+    }
+    const audio = backgroundSource;
+    audio.volume = settings.music / 100 * .5;
+    if (audio.paused) audio.play().catch(error => {
+      if (backgroundSource === audio && error.name !== "AbortError") console.warn("Background music failed:", error);
+    });
+  }
+
+  // Change music when entering a new site
+  function setSite(siteName) {
+    const key = normalizeSite(siteName);
+
+    if (!backgroundFiles[key]) {
+      console.warn("Unknown site:", siteName);
+      return;
+    }
+
+    playBackground(key);
+  }
+
+  // Leave a site and stop its background music
+  function clearSite() {
+    currentSite = null;
+    stopBackground();
+  }
+
   function noise(type, frequency, q, output) {
     const source = ctx.createBufferSource();
+
     source.buffer = noiseBuffer;
     source.loop = true;
+
     const filter = ctx.createBiquadFilter();
+
     filter.type = type;
     filter.frequency.value = frequency;
     filter.Q.value = q;
+
     source.connect(filter).connect(output);
     source.start();
+
     return filter;
   }
+
   function startGraph() {
-    const Audio = window.AudioContext || window.webkitAudioContext;
+    const Audio =
+      window.AudioContext || window.webkitAudioContext;
+
     if (!Audio) return;
+
     ctx = new Audio();
-    for (const channel of Object.keys(defaults)) buses[channel] = gain(ctx.destination, 0);
+
+    for (const channel of Object.keys(defaults)) {
+      buses[channel] = gain(ctx.destination, 0);
+    }
+
     syncVolumes();
+
     const rate = ctx.sampleRate;
-    noiseBuffer = ctx.createBuffer(1, Math.round(rate * 3), rate);
+
+    noiseBuffer = ctx.createBuffer(
+      1,
+      Math.round(rate * 3),
+      rate
+    );
+
     const samples = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] = Math.random() * 2 - 1;
+    }
+
+    // Original environmental wind
     wind = gain(buses.ambience, 0);
+
     const air = noise("lowpass", 720, .48, wind);
     const breeze = ctx.createOscillator();
+
     breeze.frequency.value = .11;
     breeze.connect(gain(air.frequency, 310));
     breeze.start();
+
+    // Original stone movement texture
     scrape = gain(buses.effects, 0);
-    // A broad, low texture with no periodic modulation. Keep the source running
-    // so changes in movement only affect loudness, never the playback position.
+
     const lowCut = ctx.createBiquadFilter();
+
     lowCut.type = "highpass";
     lowCut.frequency.value = 85;
     lowCut.Q.value = .64;
+
     lowCut.connect(scrape);
+
     noise("lowpass", 490, .6, lowCut);
+
+    // Original synthesized music
     musicBed = gain(buses.music, 0);
+
     for (const frequency of [146.83, 220, 277.18]) {
       const pad = ctx.createOscillator();
+
       pad.frequency.value = frequency;
       pad.connect(gain(musicBed, .012));
       pad.start();
     }
-    // Allow a previously muted game to enter the current soundscape immediately.
+
     const current = scene;
+
     scene = null;
     setScene(current);
   }
+
   function wake() {
-    if (settings.muted || document.hidden) return;
+    if (!unlocked || settings.muted || document.hidden) return;
+
     try {
       if (!ctx) startGraph();
-      if (ctx && ctx.state !== "running") ctx.resume().catch(() => {});
-    } catch { /* The rest of the game works when a browser disables audio. */ }
+
+      if (ctx && ctx.state !== "running") {
+        ctx.resume().catch(() => {});
+      }
+    } catch {}
   }
-  function ring(frequency, volume, length, type = "sine", delay = 0, output = buses.effects) {
-    if (!ctx || !output || ctx.state !== "running" || settings.muted || document.hidden) return;
+
+  function ring(
+    frequency,
+    volume,
+    length,
+    type = "sine",
+    delay = 0,
+    output = buses.effects
+  ) {
+    if (
+      !ctx ||
+      !output ||
+      ctx.state !== "running" ||
+      settings.muted ||
+      document.hidden
+    ) return;
+
     const start = ctx.currentTime + delay;
     const voice = ctx.createOscillator();
     const envelope = gain(output, 0);
+
     voice.type = type;
     voice.frequency.value = frequency;
+
     envelope.gain.setValueAtTime(.00004, start);
-    envelope.gain.exponentialRampToValueAtTime(output === buses.effects ? volume * 2 : volume, start + Math.min(.045, length * .15));
-    envelope.gain.exponentialRampToValueAtTime(.00004, start + length);
+
+    envelope.gain.exponentialRampToValueAtTime(
+      output === buses.effects ? volume * 2 : volume,
+      start + Math.min(.045, length * .15)
+    );
+
+    envelope.gain.exponentialRampToValueAtTime(
+      .00004,
+      start + length
+    );
+
     voice.connect(envelope);
-    voice.onended = () => { voice.disconnect(); envelope.disconnect(); };
+
+    voice.onended = () => {
+      voice.disconnect();
+      envelope.disconnect();
+    };
+
     voice.start(start);
     voice.stop(start + length + .02);
   }
+
+  // Scene state and stage completion
   function setScene(next) {
     if (next !== scene) {
       scene = next;
       beat = 0;
+      if (next === "quiet") clearSite();
+
       if (!ctx) return;
+
       const time = ctx.currentTime;
-      wind.gain.setTargetAtTime(next === "restoring" ? .145 : next === "restored" ? .038 : 0, time, .7);
-      musicBed.gain.setTargetAtTime(next === "restored" ? 1 : 0, time, next === "restored" ? .95 : .16);
+
+      wind.gain.setTargetAtTime(
+        next === "restoring" ? .145 :
+        next === "restored" ? .038 : 0,
+        time,
+        .7
+      );
+
+      // Avoid overlapping original and cultural music
+      musicBed.gain.setTargetAtTime(
+        !currentSite && next === "restored" ? 1 : 0,
+        time,
+        .16
+      );
+
       nextNote = time + .7;
+
+      if (next === "quiet") {
+        clearSite();
+      }
     }
-    if (ctx?.state === "running" && !settings.muted && next === "restored" && ctx.currentTime >= nextNote) {
-      ring(melody[beat], .037, 2.7, "sine", 0, musicBed);
+
+    if (
+      ctx?.state === "running" &&
+      !settings.muted &&
+      !currentSite &&
+      next === "restored" &&
+      ctx.currentTime >= nextNote
+    ) {
+      ring(
+        melody[beat],
+        .037,
+        2.7,
+        "sine",
+        0,
+        musicBed
+      );
+
       nextNote = ctx.currentTime + durations[beat];
       beat = (beat + 1) % melody.length;
     }
   }
+
+  // Stone movement sound
   function move(speed) {
     if (!scrape) return;
-    const strength = 1 - Math.exp(-Math.max(0, speed - 1.3) / 16);
+
+    const strength =
+      1 - Math.exp(-Math.max(0, speed - 1.3) / 16);
+
     const target = .11 * strength;
-    if (Math.abs(target - glideTarget) < .001 && (target > 0 || glideTarget === 0)) return;
+
+    if (
+      Math.abs(target - glideTarget) < .001 &&
+      (target > 0 || glideTarget === 0)
+    ) return;
+
     const fade = target > glideTarget ? .095 : .12;
+
     glideTarget = target;
-    scrape.gain.setTargetAtTime(target, ctx.currentTime, fade);
+
+    scrape.gain.setTargetAtTime(
+      target,
+      ctx.currentTime,
+      fade
+    );
   }
+
+  // Stone alignment feedback
   function align() {
     if (!ctx || ctx.currentTime - lastFit < .45) return;
+
     lastFit = ctx.currentTime;
+
     ring(392, .038, .26);
     ring(493.88, .028, .38, "sine", .10);
   }
+
+  // Play stone impact when a stone is placed
   function place() {
-    ring(82.4, .085, .26, "triangle");
-    ring(126, .036, .14, "sine", .035);
-    ring(369.99, .018, .6, "sine", .13);
+    playSound(soundFiles.stone, 0.9);
   }
+
+  // Discovery feedback
   function discovery() {
     ring(554.37, .028, .85, "sine", .22);
     ring(739.99, .02, 1.05, "sine", .44);
   }
-  for (const input of document.querySelectorAll("[data-sound-channel]")) {
+
+  // Volume controls
+  for (
+    const input of
+    document.querySelectorAll("[data-sound-channel]")
+  ) {
     const channel = input.dataset.soundChannel;
-    const output = document.querySelector('output[for="' + input.id + '"]');
+
+    if (!(channel in defaults)) continue;
+
+    const output = document.querySelector(
+      'output[for="' + input.id + '"]'
+    );
+
     input.value = settings[channel];
+
     function showLevel() {
-      output.textContent = input.value + "%";
-      input.setAttribute("aria-valuetext", output.textContent);
+      if (output) {
+        output.textContent = input.value + "%";
+      }
+
+      input.setAttribute(
+        "aria-valuetext",
+        input.value + "%"
+      );
     }
+
     showLevel();
+
     input.addEventListener("input", () => {
       settings[channel] = Number(input.value);
+
       showLevel();
       syncVolumes();
       save();
     });
   }
+
   syncVolumes();
-  soundButton.addEventListener("click", () => {
+
+  // Mute and unmute
+  soundButton?.addEventListener("click", () => {
     settings.muted = !settings.muted;
-    if (!settings.muted) wake();
+
+    if (!settings.muted) {
+      unlocked = true;
+      wake();
+      if (currentSite) playBackground(currentSite);
+    } else {
+      backgroundSource?.pause();
+      for (const item of effects) item.audio.pause();
+      effects.clear();
+    }
+
     syncVolumes();
     save();
   });
-  // Unlock audio on the player's first physical interaction. Later pinches click UI
-  // synthetically, which cannot unlock a suspended audio context on some browsers.
+
+  // Unlock browser audio on physical interaction
   const unlock = event => {
-    if (event.isTrusted && ctx?.state !== "running") wake();
+    if (!event.isTrusted || settings.muted) return;
+    unlocked = true;
+
+    if (ctx?.state !== "running") {
+      wake();
+    }
+
+    if (currentSite && (!backgroundSource || backgroundSource.paused)) {
+      playBackground(currentSite);
+    }
   };
-  document.addEventListener("pointerdown", unlock, {passive:true});
+
+  document.addEventListener(
+    "pointerdown",
+    unlock,
+    {passive: true}
+  );
+
   document.addEventListener("keydown", unlock);
+
+  // Pause audio when the browser tab is hidden
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) ctx?.suspend().catch(() => {});
-    else if (ctx) wake();
+    if (document.hidden) {
+      backgroundSource?.pause();
+      for (const item of effects) item.audio.pause();
+      effects.clear();
+      ctx?.suspend().catch(() => {});
+    } else {
+      wake();
+
+      if (currentSite) {
+        playBackground(currentSite);
+      }
+    }
   });
-  return {wake, setScene, move, align, place, discovery, tone: ring};
+
+  return {
+    wake,
+    setScene,
+    setSite,
+    clearSite,
+    move,
+    align,
+    place,
+    discovery,
+    celebration,
+    playBackground,
+    stopBackground,
+    tone: ring
+  };
 })();
 </script>
   <script>// Site records stay attached to the repair that reveals them.
@@ -3672,10 +4420,33 @@ const fieldJournal = (() => {
   const sites = {
     Stonehenge: {
       arrival: "Sarsen uprights on Salisbury Plain.",
-      discovery: "Stone tenons anchor the lintel.",
-      intro: "On Salisbury Plain, ancient builders raised a ring of stones and bridged the uprights with horizontal lintels.",
+      intro: [
+        "Thousands of years ago, people built a mysterious stone circle on the grasslands of what is now southern England.",
+        "Known as Stonehenge, this ancient monument was constructed in several stages between approximately 3000 BC and 1500 BC.",
+        "Its builders transported enormous stones from distant places and carefully arranged them into a remarkable structure.",
+        "But why did they build it? How did they move such enormous stones? And what happened to the people who created it?",
+        "Many mysteries remain hidden within these ancient stones.",
+        "Your mission is to restore the monument and uncover its forgotten history."
+      ],
+      milestones: [
+        {count: 1, text: "Restored the first stone: Some stones came from Wales, over 250 km away."},
+        {count: 3, text: "Restored the stone lintel at the top: Ancient builders used special stone joints."}
+      ],
       title: "A joint carved in stone",
       note: "The knob on each upright is a tenon. It fits into a socket beneath the lintel, keeping the horizontal stone from slipping sideways.",
+      dossier: [
+        ["Where and when", "Stonehenge stands on Salisbury Plain in Wiltshire, southern England. It was built and changed in several phases over many centuries. The first major henge earthwork dates to about 3000 BCE; the famous central stone settings were raised around 2500 BCE, in the late Neolithic period."],
+        ["The stones", "The larger sarsens are a type of silcrete. Most probably came from West Woods near Marlborough, about 32 km (20 miles) away; many average around 25 tonnes. The smaller stones grouped under the name “bluestones” include several rock types from the Preseli Hills in south-west Wales, more than 240 km (150 miles) away."],
+        ["How it was built", "People first shaped a circular earthwork with a ditch and banks. Later builders hauled, shaped and raised the stones using stone tools, timber, ropes and careful planning. The sarsen uprights and lintels were dressed to fit: raised tenons on the uprights slot into mortises (sockets) in the lintels. The lintels also meet one another with shaped joints, making the outer ring a continuous structure."],
+        ["The arrangement", "The sarsens form an outer circle capped by horizontal lintels and an inner horseshoe of five trilithons—pairs of uprights topped by a lintel. Bluestones were arranged in arcs and later rearranged. The monument’s main axis aligns with the midsummer sunrise and midwinter sunset."],
+        ["People and purpose", "Stonehenge was used over a long period for ceremonies and burials; cremated human remains were placed in and around the early monument. Its exact meaning and purpose are not known. The solar alignments are clear, while explanations of what they meant to the builders remain interpretations."],
+        ["The wider landscape", "Stonehenge is part of a wider prehistoric landscape that includes the Avenue, burial mounds and other monuments. Together with Avebury and associated sites, it is a UNESCO World Heritage property recognized for its Neolithic and Bronze Age monuments." ]
+      ],
+      sources: [
+        ["English Heritage: Building Stonehenge", "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/"],
+        ["English Heritage: Understanding Stonehenge", "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/understanding-stonehenge/"],
+        ["UNESCO World Heritage Centre", "https://whc.unesco.org/en/list/373/"]
+      ],
       trigger: 2,
       source: "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/"
     },
@@ -3734,6 +4505,8 @@ const fieldJournal = (() => {
   const overlay = document.getElementById("recovery-light");
   let site;
   let unlocked = false;
+  let shownMilestones = new Set();
+  let finalMilestonePending = false;
   let timer;
 
   function hideCard() {
@@ -3797,6 +4570,8 @@ const fieldJournal = (() => {
   function begin(spec, image) {
     site = sites[spec.name];
     unlocked = false;
+    shownMilestones.clear();
+    finalMilestonePending = false;
     overlay.style.opacity = "0";
     lightScene(image, spec.name === "Stonehenge");
     showCard(site.arrival);
@@ -3804,6 +4579,11 @@ const fieldJournal = (() => {
 
   function repair(count, total) {
     overlay.style.opacity = String(count / total);
+    const milestone = site.milestones?.find(item => item.count === count && !shownMilestones.has(item.count));
+    if (milestone) {
+      shownMilestones.add(milestone.count); unlocked = true; finalMilestonePending = count === total;
+      showCard(milestone.text); siteAudio.discovery(); return;
+    }
     if (unlocked || count < (site.trigger || 1)) return;
     unlocked = true;
     showCard(site.discovery);
@@ -3811,9 +4591,15 @@ const fieldJournal = (() => {
   }
 
   function finish() {
-    hideCard();
+    if (!finalMilestonePending) hideCard();
     overlay.style.opacity = "1";
-    document.getElementById("journal-intro").textContent = site.intro;
+    const intro = document.getElementById("journal-intro");
+    intro.replaceChildren();
+    for (const text of Array.isArray(site.intro) ? site.intro : [site.intro]) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      intro.append(paragraph);
+    }
     const note = document.getElementById("journal-entry");
     note.hidden = !unlocked;
     document.getElementById("journal-title").textContent = site.title;
@@ -3822,6 +4608,34 @@ const fieldJournal = (() => {
     source.hidden = !site.source;
     if (site.source) source.href = site.source;
     else source.removeAttribute("href");
+    const details = document.getElementById("journal-full-details");
+    details.replaceChildren();
+    if (site.dossier) {
+      const heading = document.createElement("h4");
+      heading.textContent = "Stonehenge: building record";
+      details.append(heading);
+      for (const [title, copy] of site.dossier) {
+        const sectionTitle = document.createElement("h4");
+        sectionTitle.textContent = title;
+        const paragraph = document.createElement("p");
+        paragraph.textContent = copy;
+        details.append(sectionTitle, paragraph);
+      }
+      const sourcesHeading = document.createElement("h4");
+      sourcesHeading.textContent = "Sources";
+      const sources = document.createElement("ul");
+      for (const [label, href] of site.sources) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.textContent = label;
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        item.append(link);
+        sources.append(item);
+      }
+      details.append(sourcesHeading, sources);
+    }
   }
 
   return {begin, repair, finish, hideCard, overlay};
@@ -3981,6 +4795,7 @@ const trackedHands = new Map();
 const visibleHands = new Map();
 let trackingActive = false;
 let levelIndex = -1;
+let audioSiteIndex = -1;
 let parts = [];
 let currentHold = null;
 let suggestedPart = null;
@@ -4110,8 +4925,22 @@ function updateCounter() {
   return count;
 }
 
-async function start(index) {
+async function start(index, fromBriefing = false, fromFlight = false) {
   if (loading) return;
+  if (!fromFlight && typeof worldMap !== "undefined") {
+    if (worldMap.flying) return;
+    if (levelIndex >= 0 && levelIndex !== index && !window.training?.active) {
+      return worldMap.fly(levelIndex, index, () => start(index, fromBriefing, true));
+    }
+  }
+  if (index === 0 && !fromBriefing) {
+    let seen = false;
+    try { seen = localStorage.getItem("timeRestorer.stonehengeBriefing") === "seen"; } catch {}
+    if (!seen) {
+      for (const dialog of [atlas, arrival, menu, snapshot]) if (dialog.open) dialog.close();
+      byId("stonehenge-briefing").showModal(); return;
+    }
+  }
   window.training?.end(false);
   const firstLaunch = levelIndex < 0;
   loading = true;
@@ -4135,6 +4964,8 @@ async function start(index) {
     resetCarry();
     window.training?.end(false);
     levelIndex = index;
+    byId("hint-button").hidden = index !== 0;
+    byId("hint-button").textContent = "Hint";
     complete = false;
     suggestedPart = null;
     examining = false;
@@ -4180,7 +5011,7 @@ async function start(index) {
 }
 
 function canPlay() {
-  return !byId("practice-journey").open && levelIndex >= 0 && !complete && !loading && !camera && !atlas.open && !menu.open && !snapshot.open && !arrival.open;
+  return !byId("flight-transition")?.open && !byId("album")?.open && !byId("practice-journey").open && levelIndex >= 0 && !complete && !loading && !camera && !atlas.open && !menu.open && !snapshot.open && !arrival.open && !byId("stage-intro")?.open;
 }
 
 function isSupported(part) {
@@ -4431,7 +5262,9 @@ function release(side) {
   settlePiece(part, {x:x+w/2,y:y+h/2,w,h}, 0, () => part.patch.classList.add("revealed"));
   placementSound();
   if (window.training.active) return;
+  byId("hint-button").textContent = "Hint";
   if (updateCounter() === parts.length) {
+    byId("hint-button").hidden = true;
     finish(keyboard);
   } else {
     const upcoming = parts.find(candidate => !candidate.placed && isSupported(candidate));
@@ -4442,7 +5275,9 @@ function release(side) {
 }
 
 function finish(keyboard) {
+  if (complete) return;
   complete = true;
+  siteAudio.celebration();
   frame.classList.add("complete");
   const spec = LEVELS[levelIndex];
   byId("site-grid").children[levelIndex].querySelector(".completed").hidden = false;
@@ -4456,22 +5291,17 @@ function finish(keyboard) {
   clearedSites.add(spec.name);
   try { localStorage.setItem("timeRestorer.expedition", JSON.stringify([...clearedSites])); } catch {}
   updateExpedition();
-  const next = nextDestination(levelIndex);
+  const next = followingStage();
   byId("expedition-album").hidden = next >= 0;
   byId("completion-title").textContent = next < 0 ? "Expedition complete" : "Restoration complete";
   byId("next-site").textContent = next < 0 ? "Review expedition" : "Travel to " + LEVELS[next].name;
   byId("snapshot-next-site").setAttribute("aria-label", byId("next-site").textContent);
   byId("snapshot-next-site").title = byId("next-site").textContent;
   byId("snapshot-next-site").textContent = byId("next-site").textContent;
+  byId("snapshot-next-site").hidden = next < 0;
+  byId("album-return-map").hidden = next >= 0;
   completion.hidden = false;
   if (keyboard) byId("completion-title").focus({preventScroll: true});
-  const completedIndex = levelIndex;
-  setTimeout(() => {
-    if (complete && levelIndex === completedIndex) {
-      tone(392, .035, .9);
-      tone(587, .018, 1.1, "triangle");
-    }
-  }, 240);
 }
 
 function pathOf(part) {
@@ -4630,7 +5460,14 @@ function autoInstall(hand, time) {
 function animate(time) {
   const dt = Math.min(.035, (time - lastTime) / 1000 || .016);
   lastTime = time;
-  siteAudio.setScene(levelIndex < 0 || atlas.open || loading ? "quiet" : complete ? "restored" : "restoring");
+  const audioQuiet = levelIndex < 0 || atlas.open || loading || byId("flight-transition")?.open || window.training?.active;
+  siteAudio.setScene(audioQuiet ? "quiet" : complete ? "restored" : "restoring");
+  const nextAudioSite = audioQuiet ? -1 : levelIndex;
+  if (nextAudioSite !== audioSiteIndex) {
+    audioSiteIndex = nextAudioSite;
+    if (nextAudioSite >= 0) siteAudio.setSite(LEVELS[nextAudioSite].name);
+    else siteAudio.clearSite();
+  }
   if (!currentHold || !canPlay()) siteAudio.move(0);
   frame.classList.toggle("playing", canPlay());
   if (levelIndex >= 0) {
@@ -4777,6 +5614,7 @@ byId("rotate-left").onclick = () => rotate(-1);
 byId("rotate-right").onclick = () => rotate(1);
 
 document.addEventListener("keydown", event => {
+  if (byId("flight-transition").open) { event.preventDefault(); return; }
   if (event.altKey || event.metaKey || event.ctrlKey) return;
   if (camera) {
     if (event.key === "Escape") {
@@ -5120,10 +5958,16 @@ function updateExpedition() {
   byId("journey-meter").setAttribute("aria-valuetext", progress);
 }
 
-function advanceSite() {
-  const next = nextDestination(levelIndex);
-  if (next >= 0) start(next);
-  else openAtlas();
+function followingStage() {
+  if (levelIndex >= 0 && levelIndex + 1 < LEVELS.length) return levelIndex + 1;
+  return -1;
+}
+
+async function advanceSite() {
+  const next = followingStage();
+  if (next < 0) { openAtlas(); return; }
+  if (loading || worldMap.flying) return;
+  await worldMap.fly(levelIndex, next, () => start(next, false, true));
 }
 
 // The atlas tiles tip toward the pointer. The playable landscape stays fixed.
@@ -5180,6 +6024,17 @@ function makeAtlas() {
 
 const continueExpedition = () => start(Math.max(0, nextDestination()));
 byId("begin").onclick = continueExpedition;
+byId("stonehenge-briefing").addEventListener("cancel", event => { event.preventDefault(); });
+byId("enter-stonehenge").onclick = () => {
+  try { localStorage.setItem("timeRestorer.stonehengeBriefing", "seen"); } catch {}
+  byId("stonehenge-briefing").close(); start(0, true);
+};
+byId("hint-button").onclick = () => {
+  if (levelIndex !== 0 || complete || window.training.active) return;
+  const hints = ["Start with the two short upright stones; each one fits on top of a standing pillar.", "Look for the matching joint shapes at the ends of the lintel.", "Line up the lintel’s underside with the upright tops, then release when the target turns green."];
+  const index = Math.min(parts.filter(part => part.placed).length, hints.length - 1);
+  setStatus(hints[index], true); byId("hint-button").textContent = "Hint · " + (index + 1) + "/3";
+};
 byId("launch").onclick = () => {
   arrival.close();
   if (nextDestination() < 0) openAtlas();
@@ -6206,6 +7061,7 @@ let albumStoryRead = false;
 function renderAlbumPage() {
   const spec = LEVELS[levelIndex];
   const pages = STORY_PAGES[spec.name] || [spec.record];
+  byId("open-record").hidden = spec.name !== "Stonehenge";
   byId("album-place").textContent = spec.place;
   byId("album-story-title").textContent = "The Story of " + spec.name;
   byId("album-story-body").textContent = pages[albumPageIndex] || "";
@@ -6218,6 +7074,9 @@ function renderAlbumPage() {
   }
 
   byId("album-footer-actions").hidden = !albumStoryRead;
+  const next = followingStage();
+  byId("snapshot-next-site").hidden = next < 0;
+  byId("album-return-map").hidden = next >= 0;
 }
 
 byId("album-prev").onclick = () => {
@@ -6236,7 +7095,12 @@ byId("album-next").onclick = () => {
 };
 
 
-byId("album-return-map").onclick = openAtlas;
+byId("album-return-map").onclick = advanceSite;
+byId("open-record").onclick = () => {
+  byId("record-content").replaceChildren(...Array.from(byId("journal-full-details").childNodes, node => node.cloneNode(true)));
+  byId("learning-record").showModal();
+};
+byId("close-record").onclick = () => byId("learning-record").close();
 </script>
 <script>
 (() => {
@@ -6332,6 +7196,184 @@ void main(){
   }
   new MutationObserver(sync).observe(coach,{attributes:true,attributeFilter:["data-step","class","hidden"]});
   reduceMotion.addEventListener("change",sync);
+})();
+</script>
+<dialog id="album" class="album" aria-labelledby="album-title">
+    <header class="album-head">
+      <div>
+        <p class="eyebrow">Field album</p>
+        <h2 id="album-title">Expedition photographs</h2>
+        <p id="album-summary"></p>
+      </div>
+      <button id="album-close" class="icon-button" type="button" aria-label="Close album"><span data-icon="close" aria-hidden="true"></span></button>
+    </header>
+    <div id="album-grid" class="album-grid"></div>
+    <div id="album-viewer" class="album-viewer" hidden>
+      <img id="album-view-img" alt="">
+      <div class="album-viewer-bar">
+        <p id="album-view-caption"></p>
+        <a id="album-download" class="action primary" download><span data-icon="save" aria-hidden="true"></span>Save</a>
+        <button id="album-visit" class="action" type="button"><span data-icon="pin" aria-hidden="true"></span>Visit site</button>
+        <button id="album-back" class="action" type="button">Back to album</button>
+      </div>
+    </div>
+  </dialog>
+<script src="world-land.js"></script>
+<dialog id="flight-transition" aria-label="Travelling to the next site">
+  <canvas id="flight-globe" aria-hidden="true"></canvas>
+  <div class="flight-labels"><p id="flight-from"></p><span aria-hidden="true">✈</span><p id="flight-to"></p></div>
+  <div id="flight-curtain"></div>
+</dialog>
+<script src="world-map.js"></script>
+<script src="field-album.js"></script>
+<script src="restoration-fx.js"></script>
+<script src="meta-controller.js"></script>
+
+<!-- Annie -->
+<script>
+(() => {
+  const STAGE_INTROS = {
+    "Stonehenge": {
+      period: "c. 3000 - 2000 BCE",
+      location: "Wiltshire, United Kingdom",
+      desc: "A prehistoric monument built over thousands of years. Its purpose is still a mystery, with theories including astronomy, rituals, and a gathering place."
+    },
+    "Great Wall": {
+      period: "7th century BCE - 17th century CE",
+      location: "Northern China",
+      desc: "A vast network of fortifications built across mountain ridges by successive dynasties to guard the northern frontier and regulate trade."
+    },
+    "Giza Pyramid": {
+      period: "c. 2580 - 2560 BCE",
+      location: "Giza, Egypt",
+      desc: "Built as a monumental tomb for Pharaoh Khufu, this ancient wonder was once clad in polished white limestone that gleamed in the desert sun."
+    },
+    "Chichén Itzá": {
+      period: "c. 600 - 1200 CE",
+      location: "Yucatán, Mexico",
+      desc: "A major Maya city centered around the stepped pyramid of El Castillo, renowned for its astronomical alignments and carved stone stairways."
+    },
+    "Parthenon": {
+      period: "447 - 432 BCE",
+      location: "Athens, Greece",
+      desc: "Crowning the Acropolis, this Doric marble temple was dedicated to Athena and celebrated for its sculpted pediments and optical harmony."
+    },
+    "Colosseum": {
+      period: "70 - 80 CE",
+      location: "Rome, Italy",
+      desc: "The largest amphitheatre ever built by the Roman Empire, engineered with tiers of self-supporting stone arches and vaults."
+    },
+    "Machu Picchu": {
+      period: "c. 1450 CE",
+      location: "Cusco Region, Peru",
+      desc: "An Inca citadel high in the Andes, famous for its dry-stone andesite walls fitted together so tightly that they withstand earthquakes."
+    },
+    "Angkor Wat": {
+      period: "Early 12th century CE",
+      location: "Siem Reap, Cambodia",
+      desc: "The largest religious monument in the world, adorned with intricate sandstone lintels and bas-reliefs framing its temple galleries."
+    }
+  };
+
+  const introDialog = document.getElementById("stage-intro");
+  if (!introDialog) return;
+
+  let introToken = 0;
+  let pendingSpec = null;
+  let wasInTraining = document.body.classList.contains("training-active");
+
+  function isBlocked() {
+    if (document.body.classList.contains("training-active")) return true;
+    const openDialog = [...document.querySelectorAll("dialog[open]")].find(
+      d => d !== introDialog && d.id !== "menu" && d.id !== "snapshot"
+    );
+    return !!openDialog;
+  }
+
+  function showIntroNow(spec) {
+    if (!spec || isBlocked()) return;
+    const info = STAGE_INTROS[spec.name] || {
+      period: "Historical Era",
+      location: spec.place || "",
+      desc: spec.record || ""
+    };
+    document.getElementById("intro-title").textContent = spec.name;
+    document.getElementById("intro-period").textContent = info.period;
+    document.getElementById("intro-location").textContent = info.location;
+    document.getElementById("intro-desc").textContent = info.desc;
+
+    const img = document.getElementById("intro-image");
+    img.src = typeof asset === "function" ? asset(spec.scene) : spec.scene;
+    img.alt = spec.name;
+
+    if (!introDialog.open) introDialog.showModal();
+    document.getElementById("intro-start-btn").focus({preventScroll: true});
+    pendingSpec = null;
+  }
+
+  function scheduleIntro(spec, token) {
+    if (token !== introToken) return;
+    if (isBlocked()) {
+      setTimeout(() => scheduleIntro(spec, token), 250);
+      return;
+    }
+    showIntroNow(spec);
+  }
+
+  // 即時監聽 body 的 training-active 狀態
+  new MutationObserver(() => {
+    const inTraining = document.body.classList.contains("training-active");
+    if (inTraining) {
+      wasInTraining = true;
+      if (introDialog.open) introDialog.close();
+    } else if (wasInTraining) {
+      wasInTraining = false;
+      const spec = pendingSpec || (typeof LEVELS !== "undefined" && typeof levelIndex !== "undefined" ? LEVELS[levelIndex] : null);
+      if (spec) {
+        introToken += 1;
+        const token = introToken;
+        setTimeout(() => scheduleIntro(spec, token), 300);
+      }
+    }
+  }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+
+  introDialog.addEventListener("cancel", event => event.preventDefault());
+  document.getElementById("intro-start-btn").onclick = () => {
+    introDialog.close();
+    document.getElementById("frame")?.focus({preventScroll: true});
+  };
+
+  if (typeof canPlay === "function") {
+    const origCanPlay = canPlay;
+    canPlay = function () {
+      return origCanPlay() && !introDialog.open;
+    };
+  }
+
+  function closeAlbumIfOpen() {
+    const snap = document.getElementById("snapshot");
+    if (snap?.open) snap.close();
+    const comp = document.getElementById("completion");
+    if (comp) comp.hidden = true;
+  }
+
+  if (typeof start === "function") {
+    const origStart = start;
+    start = async function (...args) {
+      const index = args[0];
+      introToken += 1;
+      const token = introToken;
+      if (introDialog.open) introDialog.close();
+      closeAlbumIfOpen();
+      const result = await origStart.apply(this, args);
+      closeAlbumIfOpen();
+      if (typeof LEVELS !== "undefined" && LEVELS[index]) {
+        pendingSpec = LEVELS[index];
+        setTimeout(() => scheduleIntro(pendingSpec, token), 800);
+      }
+      return result;
+    };
+  }
 })();
 </script>
 </body>

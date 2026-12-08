@@ -1,0 +1,27 @@
+[data-icon] {
+  display:inline-block; flex:0 0 auto; width:var(--icon-size,1.15em); height:var(--icon-size,1.15em);
+  padding:0 !important; vertical-align:-.18em; pointer-events:none; color:inherit;
+  background-color:currentColor;
+  -webkit-mask: url("assets/field-symbols.svg") center var(--symbol-y) / 100% 2000% no-repeat;
+  mask: url("assets/field-symbols.svg") center var(--symbol-y) / 100% 2000% no-repeat;
+}
+[data-icon="play"] { --symbol-y:0.000000%; }
+[data-icon="compass"] { --symbol-y:5.263158%; }
+[data-icon="map"] { --symbol-y:10.526316%; }
+[data-icon="journal"] { --symbol-y:15.789474%; }
+[data-icon="check"] { --symbol-y:21.052632%; }
+[data-icon="laurel"] { --symbol-y:26.315789%; }
+[data-icon="chevron-right"] { --symbol-y:31.578947%; }
+[data-icon="pin"] { --symbol-y:36.842105%; }
+[data-icon="close"] { --symbol-y:42.105263%; }
+[data-icon="pause"] { --symbol-y:47.368421%; }
+[data-icon="expand"] { --symbol-y:52.631579%; }
+[data-icon="camera"] { --symbol-y:57.894737%; }
+[data-icon="shutter"] { --symbol-y:63.157895%; }
+[data-icon="retake"] { --symbol-y:68.421053%; }
+[data-icon="save"] { --symbol-y:73.684211%; }
+[data-icon="rotate-left"] { --symbol-y:78.947368%; }
+[data-icon="rotate-right"] { --symbol-y:84.210526%; }
+[data-icon="hand"] { --symbol-y:89.473684%; }
+[data-icon="settings"] { --symbol-y:94.736842%; }
+[data-icon="image"] { --symbol-y:100.000000%; }
