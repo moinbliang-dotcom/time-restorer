@@ -1522,6 +1522,224 @@ dialog.album-dialog::backdrop {
 body.training-active #hint-button {display:none;}
 #learning-record #record-content a {color:var(--gold);}
 </style>
+
+<!-- Annie -->
+ <style>
+/* === 關卡介紹畫面（Stage Introduction） === */
+#stage-intro.intro-dialog {
+  width: min(940px, 92vw) !important;
+  max-width: 92vw !important;
+  max-height: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 28px 16px 20px !important;
+  overflow: visible !important;
+}
+#stage-intro.intro-dialog::backdrop {
+  background: radial-gradient(circle at center, rgba(24, 19, 13, 0.45), rgba(10, 8, 6, 0.78));
+  backdrop-filter: blur(6px);
+}
+.intro-wrapper {
+  position: relative;
+  width: 100%;
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+/* 左上角 Stage Introduction 緞帶 */
+.intro-badge {
+  position: absolute;
+  top: -22px;
+  left: 22px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #523d23 0%, #2a1f12 100%);
+  color: #fce9bc;
+  border: 1.5px solid #f4c368;
+  border-radius: 10px;
+  padding: 9px 22px;
+  font-size: 20px;
+  font-style: italic;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(244, 195, 104, 0.38);
+}
+
+/* 主卡片：半透明暖棕磨砂玻璃 + 金色發光邊框 */
+.intro-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1.2fr;
+  gap: 28px;
+  align-items: center;
+  padding: 46px 42px 38px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(66, 51, 36, 0.84), rgba(38, 29, 20, 0.90));
+  backdrop-filter: blur(14px);
+  border: 2px solid #f2c572;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.68),
+    0 0 36px rgba(244, 195, 104, 0.28),
+    inset 0 0 24px rgba(255, 224, 156, 0.08);
+  color: #f8ecd4;
+}
+.intro-inner-border {
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(242, 197, 114, 0.3);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+/* 左側遺跡視覺 */
+.intro-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.intro-star {
+  width: 170px;
+  height: 52px;
+  margin-bottom: -14px;
+  z-index: 2;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 120, 0.75));
+}
+.intro-artwork-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(242, 197, 114, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  background: #241b12;
+}
+.intro-artwork-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: sepia(0.32) contrast(1.06) brightness(0.95);
+}
+
+/* 中央垂直分隔線 */
+.intro-divider-v {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 82%;
+  color: #f0c46c;
+  gap: 8px;
+}
+.intro-divider-v span {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(242, 197, 114, 0.65), transparent);
+}
+.intro-divider-v i { font-style: normal; font-size: 13px; }
+
+/* 右側文字區 */
+.intro-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.intro-head { text-align: center; }
+.intro-head h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-style: italic;
+  color: #fff2d4;
+  text-shadow: 0 2px 12px rgba(244, 195, 104, 0.3);
+}
+.intro-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: #f0c46c;
+  font-size: 13px;
+}
+.intro-flourish span {
+  height: 1px;
+  width: 80px;
+  background: linear-gradient(90deg, transparent, #e8bc66, transparent);
+}
+.intro-flourish i { font-style: normal; }
+
+/* Period & Location 列 */
+.intro-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(242, 197, 114, 0.22);
+  border-bottom: 1px solid rgba(242, 197, 114, 0.22);
+}
+.intro-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+.intro-icon { font-size: 16px; opacity: 0.9; }
+.intro-pill {
+  display: inline-block;
+  min-width: 78px;
+  text-align: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3ce85, #d5a352);
+  color: #2c1e10;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+.intro-val { color: #f8edd6; }
+
+/* 簡介內文 */
+.intro-desc {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #ebe0c9;
+}
+
+/* Start Restoration 按鈕 */
+.intro-start-btn {
+  align-self: center;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 260px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5e4725 0%, #2d2111 100%);
+  color: #ffeec4;
+  border: 1.8px solid #f7ca6e;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 23px;
+  font-style: italic;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(247, 202, 110, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.intro-start-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.14);
+}
+
+@media (max-width: 760px) {
+  .intro-card { grid-template-columns: 1fr; padding: 36px 24px 28px; }
+  .intro-divider-v { display: none; }
+}
+</style>
+
+<link rel="stylesheet" href="meta-controller.css">
 </head>
 <body>
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
@@ -1692,6 +1910,72 @@ body.training-active #hint-button {display:none;}
       </div>
     </section>
   </dialog>
+
+  <!-- Annie -->
+  <dialog id="stage-intro" class="intro-dialog" aria-labelledby="intro-title">
+    <div class="intro-wrapper">
+      <!-- 左上角 Stage Introduction 緞帶 -->
+      <div class="intro-badge">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 20V5.5Z"/>
+          <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 20V5.5Z"/>
+        </svg>
+        <span>Stage Introduction</span>
+      </div>
+
+      <div class="intro-card">
+        <div class="intro-inner-border" aria-hidden="true"></div>
+
+        <!-- 左側：遺跡視覺與星芒裝飾 -->
+        <div class="intro-visual">
+          <svg class="intro-star" viewBox="0 0 180 60" aria-hidden="true">
+            <path d="M18 52 A82 54 0 0 1 162 52" fill="none" stroke="#f5d183" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
+            <path d="M90 4 L93 24 L112 27 L93 30 L90 50 L87 30 L68 27 L87 24 Z" fill="#ffe6a3"/>
+          </svg>
+          <div class="intro-artwork-frame">
+            <img id="intro-image" alt="">
+          </div>
+        </div>
+
+        <!-- 中央金色菱形分隔線 -->
+        <div class="intro-divider-v" aria-hidden="true">
+          <span></span><i>✦</i><span></span>
+        </div>
+
+        <!-- 右側：建築名稱、年代、地點、簡介與開始按鈕 -->
+        <div class="intro-info">
+          <div class="intro-head">
+            <h2 id="intro-title">Stonehenge</h2>
+            <div class="intro-flourish" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+          </div>
+
+          <div class="intro-meta">
+            <div class="intro-row">
+              <span class="intro-icon" aria-hidden="true">📅</span>
+              <span class="intro-pill">Period</span>
+              <span id="intro-period" class="intro-val">c. 3000 – 2000 BCE</span>
+            </div>
+            <div class="intro-row">
+              <span class="intro-icon" aria-hidden="true">📍</span>
+              <span class="intro-pill">Location</span>
+              <span id="intro-location" class="intro-val">Wiltshire, United Kingdom</span>
+            </div>
+          </div>
+
+          <p id="intro-desc" class="intro-desc"></p>
+
+          <button id="intro-start-btn" class="intro-start-btn" type="button">
+            <span aria-hidden="true">⚒</span>
+            <span>Start Restoration</span>
+            <span aria-hidden="true">❯</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="menu" class="panel" aria-labelledby="menu-title">
     <p class="eyebrow" id="paused-site"></p>
     <h2 id="menu-title">Paused</h2>
@@ -4526,7 +4810,7 @@ let handPoint = {...cursor};
 let mouseLeadUntil = 0;
 let cameraHandsInUse = false;
 function cameraHold() {
-  return !!currentHold && (currentHold.grips.has("camera-left") || currentHold.grips.has("camera-right"));
+  return !!currentHold && [...currentHold.grips].some(grip => /^(camera|quest)-/.test(grip));
 }
 function showCameraHands() {
   if(window.training?.active) return true;
@@ -4715,7 +4999,7 @@ async function start(index, fromBriefing = false, fromFlight = false) {
     mouseLeadUntil = 0;
     cameraHandsInUse = false;
     frame.focus({preventScroll: true});
-    if (firstLaunch) {
+    if (firstLaunch && !window.restorerQuestActive) {
       window.beginHandSession();
       window.training.onTrackingReady();
     }
@@ -4733,7 +5017,7 @@ async function start(index, fromBriefing = false, fromFlight = false) {
 }
 
 function canPlay() {
-  return !byId("flight-transition")?.open && !byId("album")?.open && !byId("practice-journey").open && levelIndex >= 0 && !complete && !loading && !camera && !atlas.open && !menu.open && !snapshot.open && !arrival.open;
+  return !byId("flight-transition")?.open && !byId("album")?.open && !byId("practice-journey").open && levelIndex >= 0 && !complete && !loading && !camera && !atlas.open && !menu.open && !snapshot.open && !arrival.open && !byId("stage-intro")?.open;
 }
 
 function isSupported(part) {
@@ -5137,6 +5421,7 @@ function displayedGripPoint(hand) {
 }
 
 function displayedGripAngle(hand) {
+  if ([...hand.grips].some(grip => grip.startsWith("quest-"))) return null;
   const left = hand.grips.has("camera-left"), right = hand.grips.has("camera-right");
   const a = visibleHands.get("left"), b = visibleHands.get("right");
   if ((left && (!a || trackedHands.get("left")?.missing)) ||
@@ -5292,7 +5577,7 @@ function animate(time) {
       if (complete) arms.forEach(arm => { arm.node.style.opacity = "0"; });
     }
   }
-  requestAnimationFrame(animate);
+  if (!window.restorerQuestActive) requestAnimationFrame(animate);
 }
 
 frame.addEventListener("contextmenu", event => event.preventDefault());
@@ -6551,6 +6836,7 @@ self.onmessage = ({data}) => {
   let attempted = false;
   window.enableHandTracking=()=>{attempted=true;if(!session) start();};
   window.beginHandSession=()=>{if(!attempted) window.enableHandTracking();};
+  window.suspendCameraTracking=()=>{stop("", "manual", false);retainedStream?.getTracks().forEach(track=>track.stop());retainedStream=null;};
   button.onclick = () => {
     if (session && !trackingActive) { stop("Camera setup cancelled."); return; }
     if (session) stop("Reconnecting camera…");
@@ -6786,5 +7072,156 @@ void main(){
 <script src="world-map.js"></script>
 <script src="field-album.js"></script>
 <script src="restoration-fx.js?v=xr-rigid-equal-jaws"></script>
+
+<!-- Annie -->
+<script>
+(() => {
+  const STAGE_INTROS = {
+    "Stonehenge": {
+      period: "c. 3000 - 2000 BCE",
+      location: "Wiltshire, United Kingdom",
+      desc: "A prehistoric monument built over thousands of years. Its purpose is still a mystery, with theories including astronomy, rituals, and a gathering place."
+    },
+    "Great Wall": {
+      period: "7th century BCE - 17th century CE",
+      location: "Northern China",
+      desc: "A vast network of fortifications built across mountain ridges by successive dynasties to guard the northern frontier and regulate trade."
+    },
+    "Giza Pyramid": {
+      period: "c. 2580 - 2560 BCE",
+      location: "Giza, Egypt",
+      desc: "Built as a monumental tomb for Pharaoh Khufu, this ancient wonder was once clad in polished white limestone that gleamed in the desert sun."
+    },
+    "Chichén Itzá": {
+      period: "c. 600 - 1200 CE",
+      location: "Yucatán, Mexico",
+      desc: "A major Maya city centered around the stepped pyramid of El Castillo, renowned for its astronomical alignments and carved stone stairways."
+    },
+    "Parthenon": {
+      period: "447 - 432 BCE",
+      location: "Athens, Greece",
+      desc: "Crowning the Acropolis, this Doric marble temple was dedicated to Athena and celebrated for its sculpted pediments and optical harmony."
+    },
+    "Colosseum": {
+      period: "70 - 80 CE",
+      location: "Rome, Italy",
+      desc: "The largest amphitheatre ever built by the Roman Empire, engineered with tiers of self-supporting stone arches and vaults."
+    },
+    "Machu Picchu": {
+      period: "c. 1450 CE",
+      location: "Cusco Region, Peru",
+      desc: "An Inca citadel high in the Andes, famous for its dry-stone andesite walls fitted together so tightly that they withstand earthquakes."
+    },
+    "Angkor Wat": {
+      period: "Early 12th century CE",
+      location: "Siem Reap, Cambodia",
+      desc: "The largest religious monument in the world, adorned with intricate sandstone lintels and bas-reliefs framing its temple galleries."
+    }
+  };
+
+  const introDialog = document.getElementById("stage-intro");
+  if (!introDialog) return;
+
+  let introToken = 0;
+  let pendingSpec = null;
+  let wasInTraining = document.body.classList.contains("training-active");
+
+  function isBlocked() {
+    if (document.body.classList.contains("training-active")) return true;
+    const openDialog = [...document.querySelectorAll("dialog[open]")].find(
+      d => d !== introDialog && d.id !== "menu" && d.id !== "snapshot"
+    );
+    return !!openDialog;
+  }
+
+  function showIntroNow(spec) {
+    if (!spec || isBlocked()) return;
+    const info = STAGE_INTROS[spec.name] || {
+      period: "Historical Era",
+      location: spec.place || "",
+      desc: spec.record || ""
+    };
+    document.getElementById("intro-title").textContent = spec.name;
+    document.getElementById("intro-period").textContent = info.period;
+    document.getElementById("intro-location").textContent = info.location;
+    document.getElementById("intro-desc").textContent = info.desc;
+
+    const img = document.getElementById("intro-image");
+    img.src = typeof asset === "function" ? asset(spec.scene) : spec.scene;
+    img.alt = spec.name;
+
+    if (!introDialog.open) introDialog.showModal();
+    document.getElementById("intro-start-btn").focus({preventScroll: true});
+    pendingSpec = null;
+  }
+
+  function scheduleIntro(spec, token) {
+    if (token !== introToken) return;
+    if (isBlocked()) {
+      setTimeout(() => scheduleIntro(spec, token), 250);
+      return;
+    }
+    showIntroNow(spec);
+  }
+
+  // 即時監聽 body 的 training-active 狀態
+  new MutationObserver(() => {
+    const inTraining = document.body.classList.contains("training-active");
+    if (inTraining) {
+      wasInTraining = true;
+      if (introDialog.open) introDialog.close();
+    } else if (wasInTraining) {
+      wasInTraining = false;
+      const spec = pendingSpec || (typeof LEVELS !== "undefined" && typeof levelIndex !== "undefined" ? LEVELS[levelIndex] : null);
+      if (spec) {
+        introToken += 1;
+        const token = introToken;
+        setTimeout(() => scheduleIntro(spec, token), 300);
+      }
+    }
+  }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+
+  introDialog.addEventListener("cancel", event => event.preventDefault());
+  document.getElementById("intro-start-btn").onclick = () => {
+    introDialog.close();
+    document.getElementById("frame")?.focus({preventScroll: true});
+  };
+
+  if (typeof canPlay === "function") {
+    const origCanPlay = canPlay;
+    canPlay = function () {
+      return origCanPlay() && !introDialog.open;
+    };
+  }
+
+  function closeAlbumIfOpen() {
+    const snap = document.getElementById("snapshot");
+    if (snap?.open) snap.close();
+    const comp = document.getElementById("completion");
+    if (comp) comp.hidden = true;
+  }
+
+  if (typeof start === "function") {
+    const origStart = start;
+    start = async function (...args) {
+      const index = args[0];
+      introToken += 1;
+      const token = introToken;
+      if (introDialog.open) introDialog.close();
+      closeAlbumIfOpen();
+      const result = await origStart.apply(this, args);
+      closeAlbumIfOpen();
+      if (typeof LEVELS !== "undefined" && LEVELS[index]) {
+        pendingSpec = LEVELS[index];
+        setTimeout(() => scheduleIntro(pendingSpec, token), 800);
+      }
+      return result;
+    };
+  }
+})();
+</script>
+<script src="meta-controller.js"></script>
+<script src="quest-xr.js"></script>
+<script src="quest-game.js"></script>
 </body>
 </html>

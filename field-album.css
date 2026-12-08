@@ -89,3 +89,61 @@
   .album-viewer img, .album-button.new-photo { animation: none; }
 }
 
+/* Annie */
+/* === 鎖定相簿比例並保留四周留白 === */
+#snapshot.album-dialog {
+  width: min(920px, 74vw, 122dvh) !important;
+  max-width: 88vw !important;
+  max-height: none !important;
+  padding: 24px 20px 28px !important;
+  overflow: visible !important;
+}
+
+.album-book {
+  height: clamp(360px, 56dvh, 460px) !important;
+  min-height: 0 !important;
+}
+
+.album-page {
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: clamp(18px, 3dvh, 34px) clamp(20px, 2.6vw, 36px) clamp(16px, 2.5dvh, 26px) !important;
+}
+
+.album-story-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto;
+}
+
+.album-polaroid {
+  width: min(82%, 40dvh) !important;
+  padding: 8px 8px 10px !important;
+}
+
+.album-polaroid img {
+  max-height: 30dvh !important;
+  object-fit: cover;
+}
+
+/* 依筆電螢幕可視高度等比縮小，維持上下 15% 左右留白 */
+@media (max-height: 860px) {
+  #snapshot .album-wrapper {
+    transform: scale(0.85);
+    transform-origin: center center;
+  }
+}
+
+@media (max-height: 760px) {
+  #snapshot .album-wrapper {
+    transform: scale(0.76);
+    transform-origin: center center;
+  }
+}
+
+@media (max-height: 660px) {
+  #snapshot .album-wrapper {
+    transform: scale(0.68);
+    transform-origin: center center;
+  }
+}
