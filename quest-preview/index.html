@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Time Restorer · Quest Preview</title></head>
+<body style="background:#14251d;color:#f5e9cd;font:20px system-ui;padding:32px">
+<h1>Time Restorer · Quest Preview</h1><p id="loading">Loading the Quest hand-tracking preview…</p>
+<script>
+(async()=>{
+  try {
+    const base=new URL('../',location.href).href;
+    const [response,patchResponse]=await Promise.all([
+      fetch('https://raw.githubusercontent.com/moinbliang-dotcom/time-restorer/31319e22f3e4cf88e19baf5c1fb673f379acf6b8/index.html'),
+      fetch('changes.json')
+    ]);
+    if(!response.ok||!patchResponse.ok)throw new Error('The preview files could not be downloaded. Reload to retry.');
+    const bytes=await response.arrayBuffer(),patch=await patchResponse.json();
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+    if(hash!==patch.sha256)throw new Error('The base game failed its integrity check.');
+    const lines=new TextDecoder().decode(bytes).match(/[^\n]*\n|[^\n]+$/g)||[];
+    for(const c of patch.changes.slice().reverse())lines.splice(c.start,c.remove,...c.lines);
+    const html=lines.join('').replace('<head>','<head><base href="'+base+'">');
+    document.open();document.write(html);document.close();
+  }catch(error){document.getElementById('loading').textContent=error.message;}
+})();
+</script></body></html>
