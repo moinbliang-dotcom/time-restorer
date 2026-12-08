@@ -1739,7 +1739,7 @@ body.training-active #hint-button {display:none;}
 }
 </style>
 
-<link rel="stylesheet" href="meta-controller.css">
+<!-- <link rel="stylesheet" href="meta-controller.css"> -->
 </head>
 <body>
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
@@ -4810,7 +4810,7 @@ let handPoint = {...cursor};
 let mouseLeadUntil = 0;
 let cameraHandsInUse = false;
 function cameraHold() {
-  return !!currentHold && [...currentHold.grips].some(grip => /^(camera|quest)-/.test(grip));
+  return !!currentHold && [...currentHold.grips].some(grip => /^camera-/.test(grip));
 }
 function showCameraHands() {
   if(window.training?.active) return true;
@@ -4999,7 +4999,7 @@ async function start(index, fromBriefing = false, fromFlight = false) {
     mouseLeadUntil = 0;
     cameraHandsInUse = false;
     frame.focus({preventScroll: true});
-    if (firstLaunch && !window.restorerQuestActive) {
+    if (firstLaunch) {
       window.beginHandSession();
       window.training.onTrackingReady();
     }
@@ -5577,7 +5577,7 @@ function animate(time) {
       if (complete) arms.forEach(arm => { arm.node.style.opacity = "0"; });
     }
   }
-  if (!window.restorerQuestActive) requestAnimationFrame(animate);
+  requestAnimationFrame(animate);
 }
 
 frame.addEventListener("contextmenu", event => event.preventDefault());
@@ -7220,8 +7220,8 @@ void main(){
   }
 })();
 </script>
-<script src="meta-controller.js"></script>
-<script src="quest-xr.js"></script>
-<script src="quest-game.js"></script>
+<!-- <script src="meta-controller.js"></script> -->
+<!-- <script src="quest-xr.js"></script> -->
+<!-- <script src="quest-game.js"></script> -->
 </body>
 </html>
