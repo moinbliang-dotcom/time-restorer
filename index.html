@@ -1502,12 +1502,8 @@ dialog.album-dialog::backdrop {
 .stonehenge-briefing .briefing-facts div { border-top:1px solid #ffffff2b; padding-top:7px; }
 .stonehenge-briefing .briefing-facts dt { color:#f1d6a1; font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; }
 .stonehenge-briefing .briefing-facts dd { margin:.22rem 0 0; }
-.stonehenge-briefing a, #journal-full-details a { color:var(--gold); text-underline-offset:.18em; }
+.stonehenge-briefing a { color:var(--gold); text-underline-offset:.18em; }
 #journal-intro p { margin:0 0 .55rem; }
-#journal-full-details { margin-top:1rem; }
-#journal-full-details h4 { margin:1rem 0 .2rem; color:#f0d9ad; font-size:.9rem; }
-#journal-full-details ul { padding-left:1.2rem; }
-#journal-full-details li { margin:.28rem 0; }
 .status-bar .hint-button {
   min-height:34px; padding:6px 11px; border:1px solid #e6d3ad66; border-radius:7px;
   color:#fff2d6; background:#273b30ed; font-family:inherit; font-size:.8rem; font-weight:500; line-height:1.1; cursor:pointer;
@@ -1520,7 +1516,6 @@ dialog.album-dialog::backdrop {
 
 #snapshot .album-mini-btn {display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1.2; vertical-align:middle;}
 body.training-active #hint-button {display:none;}
-#learning-record #record-content a {color:var(--gold);}
 </style>
 
 <!-- Annie -->
@@ -1816,7 +1811,6 @@ body.training-active #hint-button {display:none;}
         <p id="journal-copy"></p>
         <a id="journal-source" target="_blank" rel="noopener" hidden>English Heritage</a>
       </div>
-      <div id="journal-full-details"></div>
       <p id="history-text"></p>
     </details>
     <div id="expedition-album" class="expedition-album" hidden>
@@ -1864,7 +1858,6 @@ body.training-active #hint-button {display:none;}
     <div class="panel-actions"><button id="enter-stonehenge" class="action primary" type="button">Explore Stonehenge <span aria-hidden="true">→</span></button></div>
     <p class="briefing-source">Background: <a href="https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/timeline/" target="_blank" rel="noopener">English Heritage timeline</a> · <a href="https://whc.unesco.org/en/list/373/" target="_blank" rel="noopener">UNESCO World Heritage</a></p>
   </dialog>
-<dialog id="learning-record" class="panel stonehenge-briefing" aria-labelledby="record-title"><h2 id="record-title">Stonehenge building record</h2><div id="record-content"></div><button id="close-record" class="action primary" type="button">Back to story</button></dialog>
 <dialog id="atlas" class="atlas world-atlas" aria-labelledby="sites-heading">
     <div class="world-stage" id="world-stage" tabindex="0" aria-label="World map. Drag or use the arrow keys to turn the globe. Plus and minus zoom.">
       <canvas id="world-globe" aria-hidden="true"></canvas>
@@ -2072,7 +2065,6 @@ body.training-active #hint-button {display:none;}
           </div>
 
           <p id="album-story-body" class="album-story-body"></p>
-<button id="open-record" class="album-mini-btn" type="button" hidden>Read the building record</button>
 
           <div class="album-bottom-area">
             <svg class="album-sketch" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
@@ -4440,19 +4432,6 @@ const fieldJournal = (() => {
       ],
       title: "A joint carved in stone",
       note: "The knob on each upright is a tenon. It fits into a socket beneath the lintel, keeping the horizontal stone from slipping sideways.",
-      dossier: [
-        ["Where and when", "Stonehenge stands on Salisbury Plain in Wiltshire, southern England. It was built and changed in several phases over many centuries. The first major henge earthwork dates to about 3000 BCE; the famous central stone settings were raised around 2500 BCE, in the late Neolithic period."],
-        ["The stones", "The larger sarsens are a type of silcrete. Most probably came from West Woods near Marlborough, about 32 km (20 miles) away; many average around 25 tonnes. The smaller stones grouped under the name “bluestones” include several rock types from the Preseli Hills in south-west Wales, more than 240 km (150 miles) away."],
-        ["How it was built", "People first shaped a circular earthwork with a ditch and banks. Later builders hauled, shaped and raised the stones using stone tools, timber, ropes and careful planning. The sarsen uprights and lintels were dressed to fit: raised tenons on the uprights slot into mortises (sockets) in the lintels. The lintels also meet one another with shaped joints, making the outer ring a continuous structure."],
-        ["The arrangement", "The sarsens form an outer circle capped by horizontal lintels and an inner horseshoe of five trilithons—pairs of uprights topped by a lintel. Bluestones were arranged in arcs and later rearranged. The monument’s main axis aligns with the midsummer sunrise and midwinter sunset."],
-        ["People and purpose", "Stonehenge was used over a long period for ceremonies and burials; cremated human remains were placed in and around the early monument. Its exact meaning and purpose are not known. The solar alignments are clear, while explanations of what they meant to the builders remain interpretations."],
-        ["The wider landscape", "Stonehenge is part of a wider prehistoric landscape that includes the Avenue, burial mounds and other monuments. Together with Avebury and associated sites, it is a UNESCO World Heritage property recognized for its Neolithic and Bronze Age monuments." ]
-      ],
-      sources: [
-        ["English Heritage: Building Stonehenge", "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/"],
-        ["English Heritage: Understanding Stonehenge", "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/understanding-stonehenge/"],
-        ["UNESCO World Heritage Centre", "https://whc.unesco.org/en/list/373/"]
-      ],
       trigger: 2,
       source: "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/"
     },
@@ -4614,34 +4593,6 @@ const fieldJournal = (() => {
     source.hidden = !site.source;
     if (site.source) source.href = site.source;
     else source.removeAttribute("href");
-    const details = document.getElementById("journal-full-details");
-    details.replaceChildren();
-    if (site.dossier) {
-      const heading = document.createElement("h4");
-      heading.textContent = "Stonehenge: building record";
-      details.append(heading);
-      for (const [title, copy] of site.dossier) {
-        const sectionTitle = document.createElement("h4");
-        sectionTitle.textContent = title;
-        const paragraph = document.createElement("p");
-        paragraph.textContent = copy;
-        details.append(sectionTitle, paragraph);
-      }
-      const sourcesHeading = document.createElement("h4");
-      sourcesHeading.textContent = "Sources";
-      const sources = document.createElement("ul");
-      for (const [label, href] of site.sources) {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.textContent = label;
-        link.href = href;
-        link.target = "_blank";
-        link.rel = "noopener";
-        item.append(link);
-        sources.append(item);
-      }
-      details.append(sourcesHeading, sources);
-    }
   }
 
   return {begin, repair, finish, hideCard, overlay};
@@ -6906,7 +6857,6 @@ let albumStoryRead = false;
 function renderAlbumPage() {
   const spec = LEVELS[levelIndex];
   const pages = STORY_PAGES[spec.name] || [spec.record];
-  byId("open-record").hidden = spec.name !== "Stonehenge";
   byId("album-place").textContent = spec.place;
   byId("album-story-title").textContent = "The Story of " + spec.name;
   byId("album-story-body").textContent = pages[albumPageIndex] || "";
@@ -6941,11 +6891,6 @@ byId("album-next").onclick = () => {
 
 
 byId("album-return-map").onclick = advanceSite;
-byId("open-record").onclick = () => {
-  byId("record-content").replaceChildren(...Array.from(byId("journal-full-details").childNodes, node => node.cloneNode(true)));
-  byId("learning-record").showModal();
-};
-byId("close-record").onclick = () => byId("learning-record").close();
 </script>
 <script>
 (() => {
